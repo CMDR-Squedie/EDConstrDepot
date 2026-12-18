@@ -1,8 +1,10 @@
 object SplashForm: TSplashForm
   Left = 0
   Top = 0
+  AlphaBlend = True
+  AlphaBlendValue = 192
   BorderStyle = bsNone
-  Caption = 'SplashForm'
+  Caption = ' ... '
   ClientHeight = 21
   ClientWidth = 236
   Color = clBackground

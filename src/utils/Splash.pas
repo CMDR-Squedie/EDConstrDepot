@@ -18,6 +18,7 @@ type
     { Public declarations }
     InfoTag: string;
     procedure ShowInfo(s: string; timer: Integer);
+    procedure UpdateDisplay;
   end;
 
 var
@@ -28,6 +29,13 @@ implementation
 {$R *.dfm}
 
 uses Main;
+
+
+procedure TSplashForm.UpdateDisplay;
+begin
+  Update;
+  Application.ProcessMessages;
+end;
 
 procedure TSplashForm.FormCreate(Sender: TObject);
 begin
