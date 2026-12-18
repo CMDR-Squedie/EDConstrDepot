@@ -1,0 +1,13 @@
+int_largecargorack_size8_class1;=384
+int_largecargorack_size7_class1;=192
+int_cargorack_size8_class1;=256
+int_cargorack_size7_class1;=128
+int_cargorack_size6_class1;=64
+int_cargorack_size6_class1;CargoRack_IncreasedCapacity=85
+int_cargorack_size6_class1;CargoRackS6C1_Extended=85
+int_cargorack_size5_class1;=32
+int_cargorack_size5_class1;CargoRack_IncreasedCapacity=43
+int_cargorack_size4_class1;=16
+int_cargorack_size3_class1;=8
+int_cargorack_size2_class1;=4
+int_cargorack_size1_class1;=2
