@@ -5,7 +5,7 @@ interface
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
   Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.ComCtrls, Vcl.StdCtrls, Vcl.ExtCtrls, System.Types,
-  System.StrUtils, System.JSON, DataSource, System.Generics.Collections, System.IniFiles;
+  System.StrUtils, System.JSON, DataTypes, DataSource, System.Generics.Collections, System.IniFiles;
 
 type
   TTradeRoutesForm = class(TForm)
