@@ -63,7 +63,7 @@ object EDCDForm: TEDCDForm
     Left = 40
     Top = 18
     Width = 136
-    Height = 309
+    Height = 341
     Margins.Left = 2
     Margins.Top = 0
     Margins.Right = 2
@@ -96,7 +96,7 @@ object EDCDForm: TEDCDForm
     Left = 2
     Top = 18
     Width = 34
-    Height = 309
+    Height = 341
     Margins.Left = 2
     Margins.Top = 0
     Margins.Right = 2
@@ -126,7 +126,7 @@ object EDCDForm: TEDCDForm
     Left = 180
     Top = 18
     Width = 24
-    Height = 309
+    Height = 341
     Margins.Left = 2
     Margins.Top = 0
     Margins.Right = 2
@@ -186,7 +186,7 @@ object EDCDForm: TEDCDForm
     Left = 206
     Top = 18
     Width = 25
-    Height = 310
+    Height = 342
     Align = alRight
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clSilver
@@ -209,9 +209,9 @@ object EDCDForm: TEDCDForm
   end
   object LineFeedLabel: TLabel
     Left = 0
-    Top = 328
+    Top = 360
     Width = 231
-    Height = 48
+    Height = 16
     Align = alBottom
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clSilver
@@ -220,7 +220,7 @@ object EDCDForm: TEDCDForm
     Font.Style = []
     ParentFont = False
     Visible = False
-    ExplicitTop = 360
+    ExplicitWidth = 3
   end
   object PopupMenu: TPopupMenu
     OwnerDraw = True
@@ -311,6 +311,11 @@ object EDCDForm: TEDCDForm
         Caption = 'Delivery History'
         OnClick = FlightHistoryMenuItemClick
       end
+    end
+    object CargoOnlyMenuItem: TMenuItem
+      Tag = -2
+      Caption = 'Ship Cargo Only'
+      OnClick = SwitchDepotMenuItemClick
     end
     object N4: TMenuItem
       Caption = '-'

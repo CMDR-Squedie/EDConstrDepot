@@ -6,10 +6,11 @@ interface
 uses
   Winapi.Windows, Winapi.Messages, Winapi.PsAPI, Winapi.ShellAPI, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
   Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, System.JSON, System.IOUtils, System.Math, System.StrUtils,
-  Vcl.ExtCtrls, Vcl.Menus, Vcl.ComCtrls, System.Types, Settings, DataSource,
+  Vcl.ExtCtrls, Vcl.Menus, Vcl.ComCtrls, System.Types, Settings, DataTypes, DataSource,
   System.Skia, Vcl.Skia;
 
-type TCDCol = (colReq,colText,colStock,colStatus);
+type
+  TCDCol = (colReq, colText, colStock, colStatus);
 
 type
   TEDCDForm = class(TForm, IEDDataListener)
@@ -68,6 +69,7 @@ type
     ChartArea: TSkSvg;
     LineFeedLabel: TLabel;
     LineFeedTimer: TTimer;
+    CargoOnlyMenuItem: TMenuItem;
     procedure FormCreate(Sender: TObject);
     procedure UpdTimerTimer(Sender: TObject);
     procedure TextColLabelMouseMove(Sender: TObject; Shift: TShiftState; X,
@@ -154,6 +156,7 @@ private
     FCrossHair: TForm;
     FLayer1: TForm;
     FIndicators: TStringList;
+    FScanBmp: TBitmap;
     procedure ResetAlwaysOnTop;
     procedure ApplySettings;
     procedure UpdateBackdrop;
@@ -470,6 +473,7 @@ begin
           score := score * 30 div (30 + m.DistFromStar div 10000);  //reverse 1% penalty for each 10kLs
       end;
 
+      extraJumps := 0;
 //penalty for system distance (above 2 jumps back and forth)
       if score > 0 then
       begin
@@ -482,6 +486,8 @@ begin
           //to compensate for no straight line routes
           if extraJumps > 0 then
             minorScore := (DataSrc.JumpRange-d)/d;
+          if extraJumps > Opts.Int['MaxMarketHops'] - 2 then
+            score := Max(1,score div 100);
         end;
 
         if nearMarkets <> nil then
@@ -874,7 +880,7 @@ begin
 
     bestMarket := nil;
     if Opts.Flags['ShowBestMarket'] then
-      bestMarket := FindBestMarket(sl,nil,nearMarkets);
+      bestMarket := FindBestMarket(sl,FSecondaryMarket,nearMarkets);
 
     if FAutoSelectMarket then
       FSecondaryMarket := FindBestMarket(sl,bestMarket,nil);
@@ -1458,11 +1464,14 @@ var orgactivewnd: HWND;
     clr: System.UITypes.TColorRec;
     p: TPoint;
     sdc: HDC;
-    i,rgbsum,avg: Integer;
+    i,avg: Integer;
 
     s: string;
     carr: array [0..256] of Char;
     sys: TStarSystem;
+    rw: PRGBQuad;
+    stepY, y: Integer;
+    rgbsum: Int64;
 begin
   if gTimersSuspended then Exit;
   
@@ -1470,119 +1479,107 @@ begin
     if Opts['AlwaysOnTop'] = '2' then
       ResetAlwaysOnTop;
 
-  //experimental - four pixel average, popupmenu issues
+
+  FShadowTimer := FShadowTimer - UpdTimer.Interval;
+
+  if FShadowTimer <= 0 then
+  if Opts.Flags['AutoAlphaBlend'] and (FLayer1 <> nil) then
+  if FLayer1.Height > 0 then
+  begin
+    orgc := FLayer1.AlphaBlendValue;
+    p := FLayer1.ClientToScreen(TPoint.Create(-2, 0));
+    if p.X <= 0 then
+      p := FLayer1.ClientToScreen(TPoint.Create(FLayer1.Width + 2, 0));
+
+    FScanBmp.SetSize(1, FLayer1.Height);
+
+    sdc := GetDC(0);
+    try
+      BitBlt(FScanBmp.Canvas.Handle, 0, 0, 1, FLayer1.Height, sdc, p.X, p.Y, SRCCOPY);
+    finally
+      ReleaseDC(0, sdc);
+    end;
+
+    rgbsum := 0;
+
+    rw := FScanBmp.ScanLine[0];
+    for y := 0 to FScanBmp.Height - 1 do
+    begin
+      rgbsum := rgbsum + rw^.rgbRed + rw^.rgbGreen + rw^.rgbBlue;
+      Dec(rw);
+    end;
+    c := (rgbsum div 3) div FScanBmp.Height;
+
 {
-    if Opts.Flags['AutoFontGlow']  then
+    stepY := FLayer1.Height div 6;
+    y := 0;
+    while y < stepY*6 do
     begin
-      orgc := self.Color;
-      sdc:= GetDC(0); //this is slow!
-
-      p := FLayer1.ClientToScreen(TPoint.Create(-2,0));
-      rgbsum := 0;
-      for i := 1 to 4 do
-      begin
-        try c := GetPixel(sdc,p.X,p.Y); except c := 0; end;
-        clr.Color := c;
-        rgbsum := rgbsum + clr.R + clr.G + clr.B;
-        p.Y := p.Y + FLayer1.Height div 4;
-      end;
-      rgbsum := rgbsum div 4;
-      avg := 48 + ((rgbsum div 3) div 32) * 16; //8 glow levels only
-      clr.R := avg;
-      clr.G := avg;
-      clr.B := avg;
-      c := clr.Color;
-      ReleaseDC(0,sdc);
-      if c <> orgc then
-      begin
-        self.Color := c;
-        self.TransparentColorValue := c;
-        //changing transp.color rearranges layers!
-        ArrangeLayers;
-      end;
+      rw := FScanBmp.ScanLine[y];
+      rgbsum := rgbsum + rw^.rgbRed + rw^.rgbGreen + rw^.rgbBlue;
+      Inc(y, stepY);
     end;
+
+    c := (rgbsum div 3) div 6;
 }
-    FShadowTimer := FShadowTimer - UpdTimer.Interval;
-    if FShadowTimer <= 0 then
-    if Opts.Flags['AutoAlphaBlend'] and (FLayer1 <> nil)  then
-    begin
-      orgc := FLayer1.AlphaBlendValue;
-      sdc:= GetDC(0);
-      try
-        p := FLayer1.ClientToScreen(TPoint.Create(-2,0));
-        if p.X <= 0 then
-          p := FLayer1.ClientToScreen(TPoint.Create(FLayer1.Width + 2,0));
 
-        rgbsum := 0;
-        //todo: switch to bitblt to scan full line
-        for i := 1 to 6 do
-        begin
-          try c := GetPixel(sdc,p.X,p.Y); except c := 0; end;
-          clr.Color := c;
-          rgbsum := rgbsum + clr.R + clr.G + clr.B;
-          p.Y := p.Y + FLayer1.Height div 6;
-        end;
-        c := (rgbsum div 3) div 6;
-        if (FLastBkgColor = 0) or (Abs(c-FLastBkgColor) > 10) then
-        begin
-          // 4 alpha levels only
-          avg := 32 + (c div 64) * 48;
-          if avg <> orgc then
-          begin
-            FLastBkgColor := c;
-            FLayer1.AlphaBlendValue := avg;
-            FShadowTimer := 1000; //1s hysteresis
-          end;
-        end;
-      finally
-        ReleaseDC(0,sdc);
+    if (FLastBkgColor = 0) or (Abs(c - FLastBkgColor) > 10) then
+    begin
+      avg := 32 + (c div 64) * 48;
+      if avg <> orgc then
+      begin
+        FLastBkgColor := c;
+        FLayer1.AlphaBlendValue := avg;
+        FShadowTimer := 1000;
       end;
     end;
+  end;
 
 
-    if self <> EDCDForm then Exit;
 
-    MarketInfoForm.SyncComparison;
+  if self <> EDCDForm then Exit;
 
-    if Opts.Flags['ScanMenuKey'] then
-      if GetKeyState(VK_APPS) < 0 then
+  MarketInfoForm.SyncComparison;
+
+  if Opts.Flags['ScanMenuKey'] then
+    if GetAsyncKeyState(VK_APPS) < 0 then
+    begin
+      orgactivewnd := GetForegroundWindow;
+      if orgactivewnd = FEliteWnd then
       begin
-        orgactivewnd := GetForegroundWindow;
-        if orgactivewnd = FEliteWnd then
-        begin
-          Application.BringToFront;
-          EDCDForm.BringToFront;
-        end;
-        if GetKeyState(VK_CONTROL) < 0 then
-          SystemInfoMenuItemClick(nil);
+        Application.BringToFront;
+        EDCDForm.BringToFront;
       end;
+      if GetAsyncKeyState(VK_CONTROL) < 0 then
+        SystemInfoMenuItemClick(nil);
+    end;
 
-    if Opts.Flags['ScanClipboard'] then
-      if not DataSrc.CurrentRoute.Active then
-      if Clipboard.HasFormat(CF_TEXT) then
-      if Clipboard.GetTextBuf(carr,High(carr)-1) > 0 then
+  if Opts.Flags['ScanClipboard'] then
+    if not DataSrc.CurrentRoute.Active then
+    if Clipboard.HasFormat(CF_TEXT) then
+    if Clipboard.GetTextBuf(carr,High(carr)-1) > 0 then
+    begin
+      s := PChar(@carr);
+      if  s <> FLastClipbrdStr then
       begin
-        s := PChar(@carr);
-        if  s <> FLastClipbrdStr then
+        FLastClipbrdStr := s;
+        if IsEliteActiveWnd then
         begin
-          FLastClipbrdStr := s;
-          if IsEliteActiveWnd then
+          if Length(s) < 60  then
           begin
-            if Length(s) < 60  then
+            sys := DataSrc.StarSystems.SystemByName[s];
+            s := '(not visited)';
+            if sys <> nil then
             begin
-              sys := DataSrc.StarSystems.SystemByName[s];
-              s := '(not visited)';
-              if sys <> nil then
-              begin
-                 s := '(visited, no comments)';
-                 if sys.Comment <> '' then
-                  s := sys.Comment;
-              end;
-              SplashForm.ShowInfo(s,4000);
+               s := '(visited, no comments)';
+               if sys.Comment <> '' then
+                s := sys.Comment;
             end;
+            SplashForm.ShowInfo(s,4000);
           end;
         end;
       end;
+    end;
 
   except
     //suppress all errors on timers!
@@ -1609,32 +1606,38 @@ begin
   else
   begin
     FUseEmptyDepot := false;
-    if TMenuItem(Sender).Tag = -1 then //recent active
-    begin
-      FSelectedConstructions.Clear;
-    end
-    else
-    begin
-      cd := TConstructionDepot(DataSrc.Constructions.Objects[TMenuItem(Sender).Tag]);
-      if not TMenuItem(Sender).Checked then
+    DataSrc.BeginUpdate;
+    try
+      DataSrc.ReferenceSystem := nil;
+      if TMenuItem(Sender).Tag = -1 then //recent active
       begin
-        i := FSelectedConstructions.IndexOf(cd.MarketId);
-        if i >= 0 then FSelectedConstructions.Delete(i);
+        FSelectedConstructions.Clear;
       end
       else
       begin
-        if GetKeyState(VK_CONTROL) < 0 then
+        cd := TConstructionDepot(DataSrc.Constructions.Objects[TMenuItem(Sender).Tag]);
+        if not TMenuItem(Sender).Checked then
         begin
-          if FCurrentDepot <> nil then
-            if FSelectedConstructions.Count = 0 then
-              FSelectedConstructions.Add(FCurrentDepot.MarketId);
-          FSelectedConstructions.Add(cd.MarketId);
-          if (cd.Status = '') and (cd.CustomRequest = '') then
-            ShowMessage('WARNING: Construction with no material list added to group.');
+          i := FSelectedConstructions.IndexOf(cd.MarketId);
+          if i >= 0 then FSelectedConstructions.Delete(i);
         end
         else
-          FSelectedConstructions.Text := cd.MarketId;
+        begin
+          if GetKeyState(VK_CONTROL) < 0 then
+          begin
+            if FCurrentDepot <> nil then
+              if FSelectedConstructions.Count = 0 then
+                FSelectedConstructions.Add(FCurrentDepot.MarketId);
+            FSelectedConstructions.Add(cd.MarketId);
+            if (cd.Status = '') and (cd.CustomRequest = '') then
+              ShowMessage('WARNING: Construction with no material list added to group.');
+          end
+          else
+            FSelectedConstructions.Text := cd.MarketId;
+        end;
       end;
+    finally
+      DataSrc.EndUpdate;
     end;
   end;
   UpdateConstrDepot;
@@ -2357,6 +2360,8 @@ begin
   SystemInfoMenuItem.Visible := (FCurrentDepot <> nil);
   SystemInfoCurrentMenuItem.Visible := (FCurrentDepot = nil) or
     ((DataSrc.CurrentSystem <> nil) and (DataSrc.CurrentSystem <> FCurrentDepot.GetSys));
+  CargoOnlyMenuItem.Checked := FUseEmptyDepot;
+
 
   SelectDepotSubMenu.Clear;
   activef := False;
@@ -2408,12 +2413,14 @@ begin
     SelectDepotSubMenu.Add(mitem);
   end;
 
+{
   mitem := TMenuItem.Create(SelectDepotSubMenu);
   mitem.Caption := '( No depot, show ship cargo only )';
   mitem.Tag := -2;
   mitem.Checked := FUseEmptyDepot;
   mitem.OnClick := SwitchDepotMenuItemClick;
   SelectDepotSubMenu.Insert(0,mitem);
+}
 
   mitem := TMenuItem.Create(SelectDepotSubMenu);
   mitem.Caption := '( Recent construction in progress )';
@@ -2596,7 +2603,7 @@ begin
   for i := FleetCarrierSubMenu.Count - 1 downto 0 do
   begin
     if FleetCarrierSubMenu.Items[i].Tag > 0 then
-      FleetCarrierSubMenu.Delete(i);
+      FleetCarrierSubMenu.Items[i].Free;
   end;
   MarketAsDepotMenuItem.Enabled := False;
   idx := 0;
@@ -2621,7 +2628,7 @@ begin
   for i := TaskGroupSubMenu.Count - 1 downto 0 do
   begin
     if TaskGroupSubMenu.Items[i].Tag > 0 then
-      TaskGroupSubMenu.Delete(i);
+      TaskGroupSubMenu.Items[i].Free;
   end;
   if DataSrc.MarketGroups.Count > 0 then
   begin
@@ -2697,6 +2704,8 @@ var s: string;
     cd: TChartData;
 begin
   FIndicators := TStringList.Create;
+  FScanBmp := TBitmap.Create;
+  FScanBmp.PixelFormat := pf32bit;
 
   DataSrc.AddListener(self);
 
