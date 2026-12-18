@@ -4,7 +4,7 @@ interface
 
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
-  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.ComCtrls, DataSource,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.ComCtrls, DataTypes, DataSource,
   Vcl.StdCtrls, Vcl.Menus, System.Math, System.IniFiles, System.StrUtils, System.Types;
 
 type
@@ -148,6 +148,7 @@ end;
 
 procedure TConstrTypesForm.FormShow(Sender: TObject);
 begin
+  ReApplyWindowStyles(self);
   UpdateItems;
 end;
 

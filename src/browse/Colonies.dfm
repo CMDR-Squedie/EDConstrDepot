@@ -5,6 +5,7 @@ object ColoniesForm: TColoniesForm
   ClientHeight = 380
   ClientWidth = 1264
   Color = clBackground
+  DoubleBuffered = True
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -12
@@ -160,8 +161,8 @@ object ColoniesForm: TColoniesForm
       Font.Charset = DEFAULT_CHARSET
       Font.Color = clWindowText
       Font.Height = -13
-      Font.Name = 'Bahnschrift SemiCondensed'
-      Font.Style = []
+      Font.Name = 'Bahnschrift Light SemiCondensed'
+      Font.Style = [fsItalic]
       ParentFont = False
     end
     object MenuLabel: TLabel

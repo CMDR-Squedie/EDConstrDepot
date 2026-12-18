@@ -5,6 +5,7 @@ object ConstrTypesForm: TConstrTypesForm
   ClientHeight = 600
   ClientWidth = 1584
   Color = clBackground
+  DoubleBuffered = True
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -12

@@ -4,7 +4,7 @@ interface
 
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
-  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.ComCtrls, DataSource,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.ComCtrls, DataTypes, DataSource,
   Vcl.StdCtrls, Vcl.Menus, System.Types, System.Math, System.IniFiles, System.StrUtils;
 
 type
@@ -142,7 +142,7 @@ begin
   SetReferenceSystemMenuItem.Enabled := sys <> nil;
 //  CopyMenuItem.Enabled := sys <> nil;
   CopySystemNameMenuItem.Enabled := sys <> nil;
-  ShowSpecialsMenuItem.Visible := Opts.Flags['DevMode'];
+  //ShowSpecialsMenuItem.Visible := Opts.Flags['DevMode'];
 end;
 
 procedure TBodiesForm.ClearFilterButtonClick(Sender: TObject);
@@ -288,6 +288,7 @@ end;
 procedure TBodiesForm.FormShow(Sender: TObject);
 var i: Integer;
 begin
+  ReApplyWindowStyles(self);
   UpdateItems;
   FilterEdit.SetFocus;
 end;
@@ -542,6 +543,19 @@ begin
             if Pos('earth',LowerCase(b.ParentBody.BodyType)) > 0 then s := s + 'EarthParent;';
             if Pos('giant',LowerCase(b.ParentBody.BodyType)) > 0 then s := s + 'GiantParent;';
             if b.ParentBody.HasRings then s := s + 'ParentHasRings;';
+            if b.IsMoon and b.Landable and (b.SemiMajorAxis > 20) then //temp, own moons and binary moons are not supported yet
+            begin
+              if b.ParentBody.HasRings then
+                if Abs(b.OrbitalInclination) > 1.0  then
+                  s := s + 'HighIncl;';
+
+              if b.ParentBody.Radius > 0 then
+                if b.ParentBody.Radius / b.SemiMajorAxis > 200  then
+                  s := s + 'VeryLargeParent;'
+                else
+                if b.ParentBody.Radius / b.SemiMajorAxis > 50  then
+                  s := s + 'LargeParent;';
+            end;
           end;
         end;
         if (b.Radius > 0) and (b.Radius < 250) then s := s + 'Tiny;';

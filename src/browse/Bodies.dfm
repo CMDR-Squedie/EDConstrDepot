@@ -5,6 +5,7 @@ object BodiesForm: TBodiesForm
   ClientHeight = 461
   ClientWidth = 1384
   Color = clBackground
+  DoubleBuffered = True
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -12

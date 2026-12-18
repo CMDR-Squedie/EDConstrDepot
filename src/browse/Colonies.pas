@@ -4,7 +4,7 @@ interface
 
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
-  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.ComCtrls, DataSource,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.ComCtrls, DataTypes, DataSource,
   Vcl.StdCtrls, Vcl.Menus, System.Types, System.Math, System.IniFiles, System.StrUtils,
   System.DateUtils;
 
@@ -116,13 +116,14 @@ type
     procedure MenuLabelClick(Sender: TObject);
   private
     { Private declarations }
+    FUpdateAll: Boolean;
     FHoldUpdate: Boolean;
     FHighlightColor: TColor;
     SortColumn: Integer;
     ClickedColumn: Integer;
     SortAscending: Boolean;
     FSelectedItems: TStringList;
-    FReferenceSystem: TStarSystem;
+//    FReferenceSystem: TStarSystem;
     FColonies: TSystemList;
     FColMaxWidths: array [0..100] of Integer;
     function IsSelected(item: TListItem): Boolean;
@@ -132,13 +133,14 @@ type
     function GetSelectedSystems(const sl: TStringList = nil): TStringList;
   public
     { Public declarations }
+    procedure SetReferenceSystem(sys: TStarSystem; const showallf: Boolean = false);
     procedure BeginFilterChange;
     procedure EndFilterChange;
     procedure OnEDDataUpdate;
     procedure ApplySettings;
     procedure UpdateItems(const _autoSizeCol: Boolean = false);
     procedure UpdateAndShow;
-    procedure SetReferenceSystem(sys: TStarSystem; const showallf: Boolean = false);
+
   end;
 
 var
@@ -168,12 +170,15 @@ end;
 procedure TColoniesForm.OnEDDataUpdate;
 begin
   if Visible then
-  if ListView.Items.Count < 1000 then
+  if (ListView.Items.Count < 1000) or FUpdateAll then
   begin
     SaveSelection;
     UpdateItems;
     RestoreSelection;
+    FUpdateAll := false;
   end;
+  if DataSrc.ReferenceSystem <> nil then
+    DistFromLabel.Caption := 'Dist. from: ' + DataSrc.ReferenceSystem.StarSystem;
 end;
 
 
@@ -311,7 +316,7 @@ begin
   for i := TaskGroupSubMenu.Count - 1 downto 0 do
   begin
     if TaskGroupSubMenu.Items[i].Tag > 0 then
-      TaskGroupSubMenu.Delete(i);
+      TaskGroupSubMenu.Items[i].Free;
   end;
 
   sl := TStringList.Create;
@@ -438,7 +443,9 @@ begin
     for i := 0 to sys.PopHistory.Count - 1 do
     begin
       pop := StrToInt64Def(sys.PopHistory.ValueFromIndex[i],0);
-      if pop <=0 then continue;
+
+      //this line was filtering out zeroes, no longer needed as AddPopToHistory keeps one zero now
+      //if pop <=0 then continue;
       
       s := Copy(sys.PopHistory.Names[i],1,10);
       dt := StrToDateTime(s);
@@ -666,6 +673,7 @@ end;
 procedure TColoniesForm.FormShow(Sender: TObject);
 var i: Integer;
 begin
+  ReApplyWindowStyles(self);
   if FilterEdit.Items.Count = 0 then
     for i := 0 to DataSrc.Commanders.Count - 1 do
       FilterEdit.Items.Add(DataSrc.Commanders.ValueFromIndex[i]);
@@ -869,15 +877,15 @@ begin
       addSubItem(s);
       s := '';
       if sys.ArchitectName <> '' then
-        s := sys.GetScore.ToString;
+        s := sys.GetCurScore.ToString;
       addSubItem(s);
       s := '';
-      if FReferenceSystem <> nil then
+      if DataSrc.ReferenceSystem <> nil then
         if (sys.LastUpdate = '') and (sys.StarPosX = 0) then
           s := '?'
         else
         begin
-          d := sys.DistanceTo(FReferenceSystem);
+          d := sys.DistanceTo(DataSrc.ReferenceSystem);
           if d > 0 then
             s := FloatToStrF(d,ffFixed,7,2);
         end;
@@ -1052,10 +1060,6 @@ end;
 procedure TColoniesForm.SetReferenceSystem(sys: TStarSystem; const showallf: Boolean = false);
 begin
   if (sys.LastUpdate = '') and (sys.StarPosX = 0) then Exit; //no xyz
-  FReferenceSystem := sys;
-  DistFromLabel.Caption := 'Dist. from: ' + sys.StarSystem;
-  SortColumn := 3;
-  SortAscending := True;
   if showallf then
   begin
     BeginFilterChange;
@@ -1069,7 +1073,11 @@ begin
       EndFilterChange;
     end;
   end;
-  UpdateItems;
+  SortColumn := 4;
+  SortAscending := True;
+  FUpdateAll := True;
+  DataSrc.ReferenceSystem := sys;
+//  UpdateItems; //triggered in DataSrc
 end;
 
 procedure TColoniesForm.ShareAllMenuItemClick(Sender: TObject);

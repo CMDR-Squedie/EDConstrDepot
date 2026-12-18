@@ -5,6 +5,7 @@ object MarketsForm: TMarketsForm
   ClientHeight = 462
   ClientWidth = 1264
   Color = clBackground
+  DoubleBuffered = True
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -12
@@ -80,6 +81,12 @@ object MarketsForm: TMarketsForm
         Tag = 14
       end
       item
+        Caption = 'Faction'
+      end
+      item
+        Caption = 'Services'
+      end
+      item
         Caption = 'Task Group'
         Tag = 8
         Width = 80
@@ -145,6 +152,20 @@ object MarketsForm: TMarketsForm
       ParentFont = False
       OnClick = MenuLabelClick
     end
+    object DistFromLabel: TLabel
+      Left = 861
+      Top = 9
+      Width = 215
+      Height = 16
+      AutoSize = False
+      Caption = '(Set Reference System to see distances)'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWindowText
+      Font.Height = -13
+      Font.Name = 'Bahnschrift Light SemiCondensed'
+      Font.Style = [fsItalic]
+      ParentFont = False
+    end
     object MarketsCheck: TCheckBox
       Left = 272
       Top = 8
@@ -163,7 +184,7 @@ object MarketsForm: TMarketsForm
       OnClick = MarketsCheckClick
     end
     object ConstrCheck: TCheckBox
-      Left = 367
+      Left = 431
       Top = 8
       Width = 98
       Height = 17
@@ -174,9 +195,9 @@ object MarketsForm: TMarketsForm
       OnClick = MarketsCheckClick
     end
     object InclIgnoredCheck: TCheckBox
-      Left = 655
+      Left = 792
       Top = 8
-      Width = 75
+      Width = 63
       Height = 17
       Caption = 'Ignored'
       Checked = True
@@ -195,12 +216,12 @@ object MarketsForm: TMarketsForm
       OnChange = FilterEditChange
     end
     object InclPartialCheck: TCheckBox
-      Left = 736
+      Left = 704
       Top = 8
-      Width = 129
+      Width = 82
       Height = 17
       Hint = 'Includes Markets with no detailed '#13#10'commodity data'
-      Caption = 'Incl. Partial Info'
+      Caption = 'Partial Info'
       ParentShowHint = False
       ShowHint = True
       TabOrder = 4
@@ -216,29 +237,29 @@ object MarketsForm: TMarketsForm
       OnClick = ClearFilterButtonClick
     end
     object InclSnapshotsCheck: TCheckBox
-      Left = 471
+      Left = 343
       Top = 8
       Width = 82
       Height = 17
-      Caption = 'Snapshots'
+      Caption = '- snapshots'
       TabOrder = 6
       OnClick = MarketsCheckClick
     end
     object AltSelCheck: TCheckBox
-      Left = 1003
+      Left = 1080
       Top = 8
-      Width = 111
+      Width = 78
       Height = 17
-      Caption = 'Alt. Select Mode'
+      Caption = 'Alt. Select'
       TabOrder = 7
       OnClick = AltSelCheckClick
     end
     object InclPlannedCheck: TCheckBox
-      Left = 567
+      Left = 527
       Top = 8
       Width = 82
       Height = 17
-      Caption = 'Planned'
+      Caption = '- planned'
       TabOrder = 8
       OnClick = MarketsCheckClick
     end
@@ -252,14 +273,14 @@ object MarketsForm: TMarketsForm
       OnClick = ConstrTypesButtonClick
     end
     object InclOtherColCheck: TCheckBox
-      Left = 868
+      Left = 615
       Top = 8
-      Width = 129
+      Width = 83
       Height = 17
       Hint = 
         'Includes Previously Inhabited systems'#13#10'and other player'#39's coloni' +
         'es'
-      Caption = 'Incl. Other Colonies'
+      Caption = 'All Systems'
       Checked = True
       ParentShowHint = False
       ShowHint = True

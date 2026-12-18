@@ -4,7 +4,7 @@ interface
 
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
-  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.ComCtrls, DataSource,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.ComCtrls, DataTypes, DataSource,
   Vcl.StdCtrls, Vcl.Menus, System.Math, System.IniFiles, System.StrUtils, System.Types;
 
 type
@@ -60,6 +60,7 @@ type
     MatchConstrTypeMenuItem: TMenuItem;
     SelectAllMenuItem: TMenuItem;
     MenuLabel: TLabel;
+    DistFromLabel: TLabel;
     procedure ListViewColumnClick(Sender: TObject; Column: TListColumn);
     procedure ListViewCompare(Sender: TObject; Item1, Item2: TListItem;
       Data: Integer; var Compare: Integer);
@@ -141,6 +142,8 @@ begin
     UpdateItems;
     RestoreSelection;
   end;
+  if DataSrc.ReferenceSystem <> nil then
+    DistFromLabel.Caption := 'Dist. from: ' + DataSrc.ReferenceSystem.StarSystem;
 end;
 
 procedure TMarketsForm.SelectAllMenuItemClick(Sender: TObject);
@@ -285,7 +288,7 @@ begin
   for i := TaskGroupSubMenu.Count - 1 downto 0 do
   begin
     if TaskGroupSubMenu.Items[i].Tag > 0 then
-      TaskGroupSubMenu.Delete(i);
+      TaskGroupSubMenu.Items[i].Free;
   end;
   sl := TStringList.Create;
   DataSrc.GetUniqueGroups(sl);
@@ -597,6 +600,7 @@ end;
 
 procedure TMarketsForm.FormShow(Sender: TObject);
 begin
+  ReApplyWindowStyles(self);
   ApplyWindowOpts(self,'Markets',true);
   UpdateItems(true);
   FilterEdit.SetFocus;
@@ -880,6 +884,8 @@ begin
           s := '(' + cd.GetConstrType.StationType + ')'; }
       addSubItem(s);
       addSubItem('');
+      addSubItem('');
+      addSubItem('');
       addSubItem(DataSrc.MarketGroups.Values[cd.MarketID]);
 
       if CheckFilter(cd) then addRow(cd);
@@ -910,20 +916,18 @@ begin
           s := s + '  *';
       addSubItem(s);
       s := '';
+      d := 0;
       try
+        if DataSrc.ReferenceSystem <> nil then
+          d := m.GetSys.DistanceTo(DataSrc.ReferenceSystem)
+        else
         if EDCDForm.CurrentDepot <> nil then
-        begin
-          d := m.DistanceTo(EDCDForm.CurrentDepot);
-          if d > 0 then
-            s := FloatToStrF(d,ffFixed,7,2);
-        end
+          d := m.DistanceTo(EDCDForm.CurrentDepot)
         else
         if DataSrc.CurrentSystem <> nil then
-        begin
           d := m.GetSys.DistanceTo(DataSrc.CurrentSystem);
-          if d > 0 then
-            s := FloatToStrF(d,ffFixed,7,2);
-        end;
+        if d > 0 then
+          s := FloatToStrF(d,ffFixed,7,2);
       except
       end;
 
@@ -945,6 +949,8 @@ begin
       //addSubItem(DataSrc.MarketComments.Values[m.MarketID]);
       addSubItem(m.GetComment);
       addSubItem(m.Economies);
+      addSubItem(m.Faction);
+       addSubItem(m.Services_short2);
       addSubItem(DataSrc.MarketGroups.Values[m.MarketID]);
 
       for j := 0 to m.Stock.Count - 1 do
@@ -983,6 +989,8 @@ begin
 //      addSubItem(DataSrc.MarketComments.Values[m.MarketID]);
       addSubItem(m.GetComment);
       addSubItem(m.Economies);
+      addSubItem('');
+      addSubItem('');
       addSubItem('');
       if CheckFilter(m) then addRow(m);
     end;
