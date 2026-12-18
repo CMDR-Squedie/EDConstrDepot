@@ -4,7 +4,7 @@ interface
 
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
-  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.ExtCtrls, DataSource, System.Types, System.Math,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.ExtCtrls, DataTypes, DataSource, System.Types, System.Math,
   Vcl.StdCtrls, Vcl.Menus, Vcl.Imaging.pngimage, System.StrUtils;
 
 type
@@ -79,6 +79,15 @@ type
     N5: TMenuItem;
     CopyRouteMenuItem: TMenuItem;
     PasteRouteMenuItem: TMenuItem;
+    AddNeighbours20LyEDSM1: TMenuItem;
+    ExpRangeLabel: TLabel;
+    SetReferenceSystemMenuItem: TMenuItem;
+    Map3DButton: TButton;
+    CenterOnMenuItem: TMenuItem;
+    N6: TMenuItem;
+    AddToRouteMenuItem: TMenuItem;
+    RemoveFromRouteMenuItem: TMenuItem;
+    UpdatePopMenuItem: TMenuItem;
     procedure PaintBoxPaint(Sender: TObject);
     procedure PaintBoxDblClick(Sender: TObject);
     procedure ProjectionXComboChange(Sender: TObject);
@@ -124,6 +133,13 @@ type
     procedure LabelsOffLabelDblClick(Sender: TObject);
     procedure CopyRouteMenuItemClick(Sender: TObject);
     procedure PasteRouteMenuItemClick(Sender: TObject);
+    procedure ExpRangeLabelClick(Sender: TObject);
+    procedure SetReferenceSystemMenuItemClick(Sender: TObject);
+    procedure Map3DButtonClick(Sender: TObject);
+    procedure CenterOnMenuItemClick(Sender: TObject);
+    procedure AddToRouteMenuItemClick(Sender: TObject);
+    procedure RemoveFromRouteMenuItemClick(Sender: TObject);
+    procedure UpdatePopMenuItemClick(Sender: TObject);
   private
     { Private declarations }
     FLastSearch: string;
@@ -150,7 +166,8 @@ type
     FPreviewRect: TRect;
     FBkg: TBitmap;
     FDepthRatio: Integer;
-    FLabelsOff: Boolean;
+    FExpRange: Integer;
+    FLabelsMode: Integer;
     function InfoLayer: string;
     procedure UpdateItems;
     procedure UpdateMap(const autoCenter: Boolean = false; const centerOnSelected: Boolean = false);
@@ -160,9 +177,10 @@ type
     procedure SaveRouteMenuItemClick(Sender: TObject);
   public
     { Public declarations }
+    property Route: TSystemList read FRoute;
     procedure OnEDDataUpdate;
     procedure OnChangeSettings;
-    procedure SelectSystem(sys: TStarSystem);
+    procedure SelectSystem(sys: TStarSystem; const centerOnSelected: Boolean = true);
     procedure RestoreAndShow;
     procedure SetRoute(route: TSystemList);
   end;
@@ -174,7 +192,8 @@ implementation
 
 {$R *.dfm}
 
-uses SystemInfo, Settings, Clipbrd, SystemPict, Colonies, Main, Bodies;
+uses SystemInfo, Settings, Clipbrd, SystemPict, Colonies, Main, Bodies,
+  StarMap3D, SystemMap;
 
 procedure TStarMapForm.OnEDDataUpdate;
 begin
@@ -184,6 +203,12 @@ begin
     UpdateMap;
     PaintBoxPaint(nil);
   end;
+end;
+
+procedure TStarMapForm.SetReferenceSystemMenuItemClick(Sender: TObject);
+begin
+  if FSelectedSystem = nil then Exit;
+  DataSrc.ReferenceSystem := FSelectedSystem;
 end;
 
 procedure TStarMapForm.SetRoute(route: TSystemList);
@@ -209,18 +234,18 @@ begin
   PaintBoxPaint(nil);
 end;
 
-procedure TStarMapForm.SelectSystem(sys: TStarSystem);
+procedure TStarMapForm.SelectSystem(sys: TStarSystem; const centerOnSelected: Boolean = true);
 begin
   FSelectedSystem := sys;
   if Visible then
   begin
     UpdateItems;
-    UpdateMap(true,true);
+    UpdateMap(true,centerOnSelected);
     PaintBoxPaint(nil);
   end
   else
   begin
-    FCenterOnSelected := True;
+    FCenterOnSelected := centerOnSelected;
   end;
 end;
 
@@ -265,6 +290,7 @@ end;
 procedure TStarMapForm.FormShow(Sender: TObject);
 var sl: TStringList;
 begin
+  ReApplyWindowStyles(self);
   ApplyWindowOpts(self,'Map',true);
 
   ResetMap;
@@ -316,11 +342,22 @@ end;
 
 procedure TStarMapForm.LabelsOffLabelDblClick(Sender: TObject);
 begin
-  FLabelsOff := not FLabelsOff;
-  if FLabelsOff then
+  if (GetKeyState(VK_RBUTTON) < 0) or (GetKeyState(VK_CONTROL) < 0) then
+    FLabelsMode := FLabelsMode - 1
+  else
+    FLabelsMode := FLabelsMode + 1;
+  if FLabelsMode > 3 then FLabelsMode := 0;
+  if FLabelsMode < 0 then FLabelsMode := 3;
+  if FLabelsMode = 3 then
     LabelsOffLabel.Caption := 'Labels off'
   else
-    LabelsOffLabel.Caption := 'Labels on';
+  if FLabelsMode = 2 then
+    LabelsOffLabel.Caption := 'Labels inactive'
+  else
+  if FLabelsMode = 1 then
+     LabelsOffLabel.Caption := 'Labels on (col.)'
+  else
+     LabelsOffLabel.Caption := 'Labels on';
 
   UpdateMap;
   PaintBoxPaint(nil);
@@ -363,6 +400,30 @@ begin
   PaintBoxPaint(nil);
 end;
 
+procedure TStarMapForm.Map3DButtonClick(Sender: TObject);
+var X,Y,Z: Single;
+    syslist: TSystemList;
+begin
+
+  if FSelectedSystem = nil  then
+  begin
+    syslist := FColonies;
+    if FRoute.Count > 0 then
+      syslist := FRoute;
+    syslist.GetCenter(X,Y,Z);
+    StarMap3DForm.SetCenter(X,Y,Z);
+  end
+  else
+  begin
+    StarMap3DForm.SetCenter(
+      FSelectedSystem.StarPosX,FSelectedSystem.StarPosY,FSelectedSystem.StarPosZ);
+    if FShowNeighbours then
+      StarMap3DForm.FitSphereToView(FExpRange);
+  end;
+
+  StarMap3DForm.RestoreAndShow;
+end;
+
 procedure TStarMapForm.MapKey1MenuItemClick(Sender: TObject);
 begin
   if FSelectedSystem = nil then Exit;
@@ -403,10 +464,12 @@ begin
 end;
 
 procedure TStarMapForm.AddNeighboursEDSMMenuItemClick(Sender: TObject);
-var cnt: Integer;
+var cnt,rad: Integer;
 begin
   if FSelectedSystem = nil then Exit;
-  cnt := DataSrc.StarSystems.AddNeighbours_EDSM(FSelectedSystem.StarSystem);
+  rad := 15;
+  if TControl(Sender).Tag = 1 then rad := 20;
+  cnt := DataSrc.StarSystems.AddNeighbours_EDSM(FSelectedSystem.StarSystem,rad);
   ShowMessage('EDSM query successful, ' + IntToStr(cnt) + ' new systems added.');
   if cnt > 0 then
   begin
@@ -454,6 +517,28 @@ begin
 }
 end;
 
+procedure TStarMapForm.AddToRouteMenuItemClick(Sender: TObject);
+begin
+  if FSelectedSystem <> nil then
+    if FRoute.IndexOf(FSelectedSystem.StarSystem) = -1 then
+    begin
+      FRoute.AddObject(FSelectedSystem.StarSystem,FSelectedSystem);
+      UpdateMap;
+      PaintBoxPaint(nil);
+    end;
+end;
+
+procedure TStarMapForm.RemoveFromRouteMenuItemClick(Sender: TObject);
+begin
+  if FSelectedSystem <> nil then
+    if FRoute.IndexOf(FSelectedSystem.StarSystem) > -1 then
+    begin
+      FRoute.RemoveFromName(FSelectedSystem.StarSystem,false);
+      UpdateMap;
+      PaintBoxPaint(nil);
+    end;
+end;
+
 procedure TStarMapForm.AddToTargetsMenuItemClick(Sender: TObject);
 begin
   if FSelectedSystem = nil then Exit;
@@ -464,6 +549,15 @@ begin
     //UpdateMap;
     //PaintBoxPaint(nil);
   end;
+end;
+
+procedure TStarMapForm.CenterOnMenuItemClick(Sender: TObject);
+begin
+  UpdateItems;
+  UpdateMap(true,true);
+  PaintBoxPaint(nil);
+  if StarMap3DForm.Active then
+    StarMap3DForm.SelectHoveredSys;
 end;
 
 procedure TStarMapForm.ClearRouteMenuItemClick(Sender: TObject);
@@ -497,6 +591,19 @@ begin
   PaintBoxPaint(nil);
 end;
 
+procedure TStarMapForm.ExpRangeLabelClick(Sender: TObject);
+begin
+  if (GetKeyState(VK_RBUTTON) < 0) or (GetKeyState(VK_CONTROL) < 0) then
+    FExpRange := FExpRange - 5
+  else
+    FExpRange := FExpRange + 5;
+  if FExpRange > 30 then FExpRange := 15;
+  if FExpRange < 15 then FExpRange := 30;
+  UpdateItems;
+  UpdateMap;
+  PaintBoxPaint(nil);
+end;
+
 procedure TStarMapForm.UpdateOpts;
 begin
   Opts['MapTaskGroup'] := TaskGroupCombo.Text;
@@ -506,6 +613,16 @@ begin
   SaveWindowOpts(self,'Map');
 end;
 
+
+procedure TStarMapForm.UpdatePopMenuItemClick(Sender: TObject);
+begin
+  if FSelectedSystem <> nil then
+  begin
+    DataSrc.StarSystems.UpdateSystem_EDSM(FSelectedSystem.StarSystem);
+    UpdateMap;
+    PaintBoxPaint(nil);
+  end;
+end;
 
 procedure TStarMapForm.FindBodiesMenuItemClick(Sender: TObject);
 begin
@@ -557,6 +674,8 @@ begin
 end;
 
 procedure TStarMapForm.FormCreate(Sender: TObject);
+var
+  png: TPngImage;
 begin
   ShowInTaskBar := Opts.Flags['ShowInTaskbar'];
   DataSrc.AddListener(self);
@@ -565,6 +684,7 @@ begin
 
   FMapZoom := 100;
   FDepthRatio := 1;
+  FExpRange := 15;
   FOrigin := TPoint.Create(0,0);
   ProjectionXCombo.ItemIndex := ProjectionXCombo.Items.IndexOf(Opts['MapProjX']);
   ProjectionYCombo.ItemIndex := ProjectionYCombo.Items.IndexOf(Opts['MapProjY']);
@@ -583,10 +703,18 @@ begin
   FMap := TBitmap.Create;
 
   FBkg := TBitmap.Create;
+
+  png := TPngImage.Create;
   try
-    FBkg.LoadFromFile('starbkg.bmp');
+    try
+      png.LoadFromFile('bkg2D.png');
+    except
+      png.LoadFromFile('bkg3D.png');
+    end;
+    FBkg.Assign(Png);
   except
   end;
+  Png.Free;
 
 end;
 
@@ -602,6 +730,7 @@ begin
     end;
 end;
 
+{
 procedure TStarMapForm.FormMouseWheel(Sender: TObject; Shift: TShiftState;
   WheelDelta: Integer; MousePos: TPoint; var Handled: Boolean);
 var pt: TPoint;
@@ -617,6 +746,32 @@ begin
   UpdateMap;
   PaintBoxPaint(nil);
 end;
+}
+
+procedure TStarMapForm.FormMouseWheel(Sender: TObject; Shift: TShiftState;
+  WheelDelta: Integer; MousePos: TPoint; var Handled: Boolean);
+var
+  zoomStep, oldZoom: Integer;
+  centerX, centerY: Double;
+begin
+  oldZoom := FMapZoom;
+  zoomStep := WheelDelta div 20;
+  FMapZoom := Min(Max(FMapZoom + zoomStep, 5), 1000); // 5%-1000% of initial view
+
+  if FMapZoom <> oldZoom then
+  begin
+    centerX := PaintBox.Width / 2;
+    centerY := PaintBox.Height / 2;
+
+    FOrigin.X := Round((FOrigin.X + centerX) * (FMapZoom / oldZoom) - centerX);
+    FOrigin.Y := Round((FOrigin.Y + centerY) * (FMapZoom / oldZoom) - centerY);
+
+    UpdateMap;
+    PaintBoxPaint(nil);
+  end;
+  Handled := True;
+end;
+
 
 procedure TStarMapForm.FormResize(Sender: TObject);
 begin
@@ -635,12 +790,14 @@ begin
 end;
 
 procedure TStarMapForm.PaintBoxClick(Sender: TObject);
-var i: Integer;
+var i,newMatch: Integer;
     pt: TPoint;
+    shiftf, deselectf: Boolean;
 begin
   self.ActiveControl := nil;
 
   pt := Mouse.CursorPos;
+  shiftf := GetAsyncKeyState(VK_SHIFT) < 0;
 
   if FStartPanPos.X <> -1 then
     if (Abs(FStartPanPos.X-pt.X) > 10) or (Abs(FStartPanPos.Y-pt.Y) > 10) then Exit;
@@ -650,38 +807,55 @@ begin
   if FPreviewRect.Left <> 0 then
     if PtInRect(FPreviewRect,pt) then Exit;
 
-  if not (GetKeyState(VK_SHIFT) < 0) then
+  if not shiftf then
   begin
     if not DataSrc.CurrentRoute.Active and (FRouteName = '') then
     begin
-      FRoute.Clear;
-      FRouteName := '';
+      //FRoute.Clear;
+      //FRouteName := '';
     end;
   end else
     if FSelectedSystem <> nil then
       if FRoute.Count = 0 then
         FRoute.AddObject(FSelectedSystem.StarSystem,FSelectedSystem);
 
+  newMatch := -1;
+  deselectf := FSelectedSystem <> nil;
   for i := 0 to High(sysPosArr) do
-    if PtInRect(sysPosArr[i].labelRect,pt) or PtInRect(sysPosArr[i].starRect,pt) then
+    if ((FLabelsMode < 2) and PtInRect(sysPosArr[i].labelRect,pt)) or PtInRect(sysPosArr[i].starRect,pt) then
     begin
-       if GetKeyState(VK_SHIFT) < 0 then
-         if FRoute.IndexOf(sysPosArr[i].sys.StarSystem) > -1 then
-           FRoute.RemoveFromName(sysPosArr[i].sys.StarSystem,false)
-         else
-           FRoute.AddObject(sysPosArr[i].sys.StarSystem,sysPosArr[i].sys);
-       if FSelectedSystem <> sysPosArr[i].sys then
+       deselectf := False;
+       //this nicely alternates between labels but conflicts with double-clicks
+       //todo: add clicktimer
+       //if sysPosArr[i].sys <> FSelectedSystem then
        begin
-         FSelectedSystem := sysPosArr[i].sys;
-         if FShowNeighbours then
-           UpdateItems;
+         newMatch := i;
+         if sysPosArr[i].sys.IsOwnColony then
+           break;
        end;
-       UpdateMap;
-       PaintBoxPaint(nil);
-       Exit;
     end;
 
-  if FSelectedSystem <> nil then
+  if newMatch > -1 then
+  begin
+    if shiftf then
+      if FRoute.IndexOf(sysPosArr[newMatch].sys.StarSystem) > -1 then
+      begin
+        FRoute.RemoveFromName(sysPosArr[newMatch].sys.StarSystem,false);
+        if FRoute.Count = 1 then FRoute.Clear;
+      end else
+        FRoute.AddObject(sysPosArr[newMatch].sys.StarSystem,sysPosArr[newMatch].sys);
+    if FSelectedSystem <> sysPosArr[newMatch].sys then
+    begin
+      FSelectedSystem := sysPosArr[newMatch].sys;
+      if FShowNeighbours then
+        UpdateItems;
+    end;
+    UpdateMap;
+    PaintBoxPaint(nil);
+    Exit;
+  end;
+
+  if deselectf then
   begin
     FSelectedSystem := nil;
     UpdateMap;
@@ -710,7 +884,6 @@ begin
   with SystemInfoForm do
   begin
     BeginFilterChange;
-    FiltersCheck.Checked := True;
     try
       if (InfoLayer = 'C1') or (InfoLayer = 'C2') then
       begin
@@ -746,7 +919,7 @@ begin
   if ((ssLeft in Shift) or (ssMiddle in Shift)) and (FStartPanPos.X > 0) then
   begin
     pt := Mouse.CursorPos;
-    if (Abs(pt.X-FStartPanPos.X) > 5) or (Abs(pt.X-FStartPanPos.Y) > 5) then
+    if (Abs(pt.X-FStartPanPos.X) > 5) or (Abs(pt.Y-FStartPanPos.Y) > 5) then
     begin
       FOrigin.X := FSavedOrigin.X - (pt.X - FStartPanPos.X);
       FOrigin.Y := FSavedOrigin.Y - (pt.Y - FStartPanPos.Y);
@@ -808,8 +981,8 @@ begin
 
     if FShowNeighbours then
       if FSelectedSystem <> nil then
-        if (FSelectedSystem.Population = 0) or (sys.Population = 0) then
-        if sys.DistanceTo(FSelectedSystem) <= 15 then
+        //if (FSelectedSystem.Population = 0) or (sys.Population = 0) then
+        if sys.DistanceTo(FSelectedSystem) <= FExpRange then
         begin
           FNeighbours.AddObject('',sys);
           if (sys.Population > 0) or (sys.Architect <> '') then
@@ -927,7 +1100,7 @@ begin
       else
       for i2 := 0 to FColonies.Count - 1 do
         if FNeighbours[i] <> FColonies[i2] then
-          if FNeighbours[i].DistanceTo(FColonies[i2]) <= 15 then
+          if FNeighbours[i].DistanceTo(FColonies[i2]) <= FExpRange then
           begin
             FNeighbours[i].NearestColony := FColonies[i2];
             FConnectors.AddObject('',FNeighbours[i]);
@@ -947,7 +1120,7 @@ var i,i2,i3,w,idx,si,margin,projectionX,projectionY,labOffsetX,labOffsetY,fontSi
     linkRectsCnt: Integer;
     maxSize,minPop,maxLinks,maxLinkCnt,curLinkCnt,maxDist,radius,maxRadius: Integer;
     dt: TDateTime;
-    PixelsPerLy,dist,totDist,dDt: Extended;
+    PixelsPerLy,dist,totDist,dDt,BkgScale: Extended;
     starSymbol,sysName,s,laneStyle: string;
     okf,isColonyf: Boolean;
     cnt1,cnt2,cnt3: Integer;
@@ -1044,6 +1217,8 @@ begin
   // - move star lanes to UpdateItems
   // - turn off info layers for zoom < 25%
   // - scroll bitmap (no redraw) on map panning ?
+  // - cache fonts (do not use Font.* assignments in the loop)
+  // - ditch GDI and move to Skia (10x faster even with full antialiasing and alpha)
 
   SetLength(sysPosArr,0);
 //  ZeroMemory(@mostPops,sizeof(mostPops));
@@ -1078,15 +1253,17 @@ begin
   with FMap.Canvas do
   begin
 
+    BkgScale := Max(PaintBox.Width / FBkg.Width, PaintBox.Height / FBkg.Height);
     GetBrushOrgEx(Handle,pt);
     SetStretchBltMode(Handle,HALFTONE);
     SetBrushOrgEx(Handle,pt.x,pt.y,@pt);
-    StretchBlt(Handle, 0, 0, FBkg.Width, FBkg.Height,
+    StretchBlt(Handle, 0, 0, Round(BkgScale*FBkg.Width), Round(BkgScale*FBkg.Height),
       FBkg.Canvas.Handle, 0, 0, FBkg.Width, FBkg.Height, CopyMode);
 
 
     sysSpanList := FColonies;
-    if FRouteName <> '' then
+    //if FRouteName <> '' then
+    if FRoute.Count > 0 then
       sysSpanList := FRoute;
 
     if calcDepthf then
@@ -1114,15 +1291,38 @@ begin
         setMax(FMapSpan.Bottom,proj.Y);
       end;
 
+      if (FRoute.Count = 0) and (DataSrc.CurrentSystem <> nil) and
+         ((FMapSpan.Right - FMapSpan.Left > 300) or (FMapSpan.Bottom - FMapSpan.Top > 300)) then
+      begin
+        getSysPos_projected(DataSrc.CurrentSystem, proj);
+        FMapSpan.Left := Trunc(proj.X) - 50;
+        FMapSpan.Right := Trunc(proj.X) + 50;
+        FMapSpan.Top := Trunc(proj.Y) - 50;
+        FMapSpan.Bottom := Trunc(proj.Y) + 50;
+      end;
+{
+        if (FMapSpan.Right - FMapSpan.Left) < 30 then
+        begin
+          margin := (30 - (FMapSpan.Right - FMapSpan.Left)) div 2;
+          FMapSpan.Left := FMapSpan.Left - margin;
+          FMapSpan.Right := FMapSpan.Right + margin;
+        end;
+        if (FMapSpan.Bottom - FMapSpan.Top) < 30 then
+        begin
+          margin := (30 - (FMapSpan.Bottom - FMapSpan.Top)) div 2;
+          FMapSpan.Top := FMapSpan.Top - margin;
+          FMapSpan.Bottom := FMapSpan.Bottom + margin;
+        end;
+ }
       //calculate colonization span area, add 10 Ly margins
       FMapSpan.Width := Max(FMapSpan.Right - FMapSpan.Left,10);
       FMapSpan.Height := Max(FMapSpan.Bottom - FMapSpan.Top,10);
 
-      margin := FMapSpan.Width div 10;
+      margin := Max(5,FMapSpan.Width div 10);
       FMapSpan.Left := FMapSpan.Left - margin;
       FMapSpan.Right := FMapSpan.Right + 2*margin; //double right-bottom margins - text get printed in there
 
-      margin := FMapSpan.Height div 10;
+      margin := Max(5,FMapSpan.Height div 10);
       FMapSpan.Top := FMapSpan.Top - margin;
       FMapSpan.Bottom := FMapSpan.Bottom + 2*margin;
 
@@ -1141,6 +1341,8 @@ begin
       mapDepth := mapDepth * FDepthRatio;
       DepthLabel.Caption := 'Depth: ' + mapDepth.ToString + ' Ly';
     end;
+    ExpRangeLabel.Caption := ' - range: ' + FExpRange.ToString + ' Ly';
+
 
     PixelsPerLy := Min(self.ClientWidth,self.ClientHeight) / maxSize;
     PixelsPerLy := PixelsPerLy * FMapZoom / 100;
@@ -1205,7 +1407,7 @@ begin
         end
         else
         begin
-          cnt1 := FColonies[i].GetScore;
+          cnt1 := FColonies[i].GetCurScore;
           if cnt1 < 4 then continue;
           radius := Trunc(Sqrt(cnt1)*5);
         end;
@@ -1339,7 +1541,11 @@ begin
         Pen.Color := $00C000;
         Pen.Width := 1;
         if (FNeighbours[i].Architect <> '') or (FNeighbours[i].Population > 0) then
-          Pen.Width := 2
+        begin
+          Pen.Width := 2;
+          if FSelectedSystem.Population > 0 then
+            Pen.Color := $404040;
+        end
         else
           if FNeighbours[i].Ignored then
             Pen.Color := $404040
@@ -1497,7 +1703,11 @@ begin
             continue;
 
         if sys <> FSelectedSystem then
-          if FLabelsOff then goto LSkipLabelPrint;
+        begin
+          if FLabelsMode = 1 then
+            if sys.Architect = '' then goto LSkipLabelPrint;
+          if FLabelsMode = 3 then goto LSkipLabelPrint;
+        end;
 
         if sys <> FSelectedSystem then
         if sys.CurrentGoals = '' then
@@ -1607,7 +1817,7 @@ LSkipLabelPrint:;
           if InfoLayer = 'SC2' then
           if (sys.Population > 0) or sys.PrimaryDone then
           begin
-            cnt1 := sys.GetScore;
+            cnt1 := sys.GetCurScore;
             s := '🏆 ' + cnt1.ToString;
             if cnt1 <= 5 then
               Font.Color := $0000A0
@@ -1842,7 +2052,7 @@ LSkipLabelPrint:;
             cnt2 := 0;
             for i2 := 0 to sys.Stations.Count - 1 do
             with TMarket(sys.Stations[i2]) do
-              if Pos('facilitator',Services) > 0 then
+              if Pos('UnderworldContact',Services) > 0 then
                 if LPads > 0 then
                   Inc(cnt1)
                 else
@@ -1986,7 +2196,7 @@ LSkipLabelPrint:;
     r.Right := r.Right - 12;
     r.Bottom := r.Bottom - 12;
     r.Left := r.Right - 128;
-    r.Top := r.Bottom - 92;
+    r.Top := r.Bottom - 82;
     FillRect(r);
     Pen.Color := clWhite;
     Pen.Style := psSolid;
@@ -2005,13 +2215,13 @@ LSkipLabelPrint:;
     Font.Size := 9;
     TextOut(r.Left, r.Top, '● '); Inc(r.Top,12);
     TextOut(r.Left, r.Top, '○ '); Inc(r.Top,12);
-    TextOut(r.Left, r.Top, '---'); Inc(r.Top,12);
+//    TextOut(r.Left, r.Top, '---'); Inc(r.Top,12);
 
     s := '10 ly grid';
     TextOut(r.Right - TextWidth(s) - 4, r.Top + 2, s);
 
     //Font.Style := [fsItalic];
-    r.Top := r.Bottom - 92;
+    r.Top := r.Bottom - 82;
     r.Left := r.Left + 16;
     r.Top := r.Top + 2;
     TextOut(r.Left, r.Top, 'Major Colonies'); Inc(r.Top,12);
@@ -2019,7 +2229,7 @@ LSkipLabelPrint:;
     TextOut(r.Left, r.Top, 'Colon. Targets'); Inc(r.Top,12);
     TextOut(r.Left, r.Top, 'Popul. Systems'); Inc(r.Top,12);
     TextOut(r.Left, r.Top, 'Other Systems'); Inc(r.Top,12);
-    TextOut(r.Left, r.Top, 'Star Lanes'); Inc(r.Top,12);
+//    TextOut(r.Left, r.Top, 'Star Lanes'); Inc(r.Top,12);
 
     FPreviewRect := Default(TRect);
 
@@ -2084,6 +2294,7 @@ procedure TStarMapForm.PasteRouteMenuItemClick(Sender: TObject);
 var sl: TStringList;
     i: Integer;
     sys: TStarSystem;
+    s: string;
 begin
   sl := TStringList.Create;
   try
@@ -2091,9 +2302,11 @@ begin
     FRoute.Clear;
     for i := 0 to Min(sl.Count - 1, 299) do
     begin
-      sys := DataSrc.StarSystems.GetSystemByName_IgnoreCase(sl[i]);
-      if sys = nil then
-        sys := DataSrc.StarSystems.GetSystemByName_IgnoreCase(sl.Names[i]);
+      s := sl[i];
+      try s := s.Split([Chr(9),'='])[0]; except end;
+      sys := DataSrc.StarSystems.GetSystemByName_IgnoreCase(s);
+//      if sys = nil then
+//        sys := DataSrc.StarSystems.GetSystemByName_IgnoreCase(sl.Names[i]);
       if sys <> nil then
         FRoute.AddObject(sys.StarSystem,sys);
     end;
@@ -2161,7 +2374,9 @@ var i: Integer;
     mitem: TMenuItem;
 begin
   SystemInfoMenuItem.Enabled := FSelectedSystem <> nil;
+  CenterOnMenuItem.Enabled := FSelectedSystem <> nil;
   CopySystemNameMenuItem.Enabled := FSelectedSystem <> nil;
+  SetReferenceSystemMenuItem.Enabled := FSelectedSystem <> nil;
   MapKeySubMenu.Enabled := FSelectedSystem <> nil;
   ColonizationSubMenu.Enabled := FSelectedSystem <> nil;
   StartRouteMenuItem.Enabled := FRoute.Count > 1;
@@ -2172,10 +2387,13 @@ begin
 
   AddSystemsMenuItem.Visible := Opts.Flags['DevMode'];
 
+  AddToRouteMenuItem.Enabled := FSelectedSystem <> nil;
+  RemoveFromRouteMenuItem.Enabled := FSelectedSystem <> nil;
   for i := RouteSubMenu.Count - 1 downto 0 do
   begin
     if RouteSubMenu.Items[i].Caption = '-' then break;
-    RouteSubMenu.Delete(i);
+    RouteSubMenu.Items[i].Free;
+    //RouteSubMenu.Delete(i);
   end;
 
   for i := 0 to DataSrc.Routes.Count - 1 do

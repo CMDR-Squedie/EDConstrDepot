@@ -252,8 +252,8 @@ object StarMapForm: TStarMapForm
         ParentFont = False
       end
       object DepthLabel: TLabel
-        Left = 618
-        Top = 10
+        Left = 448
+        Top = 2
         Width = 44
         Height = 16
         Caption = 'Depth:    '
@@ -263,11 +263,11 @@ object StarMapForm: TStarMapForm
         Font.Name = 'Bahnschrift SemiCondensed'
         Font.Style = []
         ParentFont = False
-        OnDblClick = DepthLabelDblClick
+        OnClick = DepthLabelDblClick
       end
       object LabelsOffLabel: TLabel
-        Left = 698
-        Top = 10
+        Left = 448
+        Top = 18
         Width = 48
         Height = 16
         Caption = 'Labels on'
@@ -277,13 +277,28 @@ object StarMapForm: TStarMapForm
         Font.Name = 'Bahnschrift SemiCondensed'
         Font.Style = []
         ParentFont = False
-        OnDblClick = LabelsOffLabelDblClick
+        OnClick = LabelsOffLabelDblClick
+      end
+      object ExpRangeLabel: TLabel
+        Left = 538
+        Top = 18
+        Width = 52
+        Height = 16
+        Caption = '- range:    '
+        Font.Charset = DEFAULT_CHARSET
+        Font.Color = clGray
+        Font.Height = -13
+        Font.Name = 'Bahnschrift SemiCondensed'
+        Font.Style = []
+        ParentFont = False
+        OnClick = ExpRangeLabelClick
       end
       object TaskGroupCombo: TComboBox
         Left = 64
         Top = 6
         Width = 102
         Height = 24
+        DropDownCount = 20
         Font.Charset = DEFAULT_CHARSET
         Font.Color = clWindowText
         Font.Height = -13
@@ -341,7 +356,7 @@ object StarMapForm: TStarMapForm
             #55357#56960' Shipyards                                                    ' +
             '         SY'
           
-            #9878' Interstellar Factors                                          ' +
+            #9878' Record Cleaners                                               ' +
             '    IF'
           
             #55356#57104' Univ. Cartographics                                          ' +
@@ -382,8 +397,8 @@ object StarMapForm: TStarMapForm
           'off')
       end
       object ElevationCheck: TCheckBox
-        Left = 452
-        Top = 10
+        Left = 628
+        Top = 12
         Width = 69
         Height = 17
         Caption = 'Elevation'
@@ -391,7 +406,7 @@ object StarMapForm: TStarMapForm
         OnClick = ElevationCheckClick
       end
       object ElevFollowSelCheck: TCheckBox
-        Left = 751
+        Left = 895
         Top = 12
         Width = 90
         Height = 17
@@ -401,13 +416,22 @@ object StarMapForm: TStarMapForm
         OnClick = ElevationCheckClick
       end
       object ColonModeCheck: TCheckBox
-        Left = 527
-        Top = 10
+        Left = 525
+        Top = 2
         Width = 81
         Height = 17
-        Caption = 'Colon.Mode'
+        Caption = 'Expansion'
         TabOrder = 5
         OnClick = ColonModeCheckClick
+      end
+      object Map3DButton: TButton
+        Left = 708
+        Top = 8
+        Width = 61
+        Height = 20
+        Caption = '3D'
+        TabOrder = 6
+        OnClick = Map3DButtonClick
       end
     end
   end
@@ -418,6 +442,10 @@ object StarMapForm: TStarMapForm
     object SystemInfoMenuItem: TMenuItem
       Caption = 'System Info'
       OnClick = PaintBoxDblClick
+    end
+    object CenterOnMenuItem: TMenuItem
+      Caption = 'Center On'
+      OnClick = CenterOnMenuItemClick
     end
     object MapKeySubMenu: TMenuItem
       Caption = 'Map Key'
@@ -466,12 +494,21 @@ object StarMapForm: TStarMapForm
         OnClick = ShowInListMenuItemClick
       end
       object AddNeighboursEDSMMenuItem: TMenuItem
-        Caption = 'Add Neighbours (EDSM)'
+        Caption = 'Add Neighbours (15 Ly, EDSM)'
+        OnClick = AddNeighboursEDSMMenuItemClick
+      end
+      object AddNeighbours20LyEDSM1: TMenuItem
+        Tag = 1
+        Caption = 'Add Neighbours (20 Ly - EDSM)'
         OnClick = AddNeighboursEDSMMenuItemClick
       end
       object Add2HopSystemsEDSMMenuItem: TMenuItem
-        Caption = 'Add 2-Hop Systems (EDSM)'
+        Caption = 'Add 2-Hop Systems (15 Ly, EDSM)'
         OnClick = Add2HopSystemsEDSMMenuItemClick
+      end
+      object UpdatePopMenuItem: TMenuItem
+        Caption = 'Update Population'
+        OnClick = UpdatePopMenuItemClick
       end
       object N3: TMenuItem
         Caption = '-'
@@ -483,6 +520,30 @@ object StarMapForm: TStarMapForm
     end
     object RouteSubMenu: TMenuItem
       Caption = 'Route'
+      object AddToRouteMenuItem: TMenuItem
+        Caption = 'Add'
+        OnClick = AddToRouteMenuItemClick
+      end
+      object RemoveFromRouteMenuItem: TMenuItem
+        Caption = 'Remove'
+        OnClick = RemoveFromRouteMenuItemClick
+      end
+      object ClearRouteMenuItem: TMenuItem
+        Caption = 'Clear'
+        OnClick = ClearRouteMenuItemClick
+      end
+      object OptimizeRouteMenuItem: TMenuItem
+        Caption = 'Optimize'
+        OnClick = OptimizeRouteMenuItemClick
+      end
+      object HideDistancesMenuItem: TMenuItem
+        AutoCheck = True
+        Caption = 'Hide Distances'
+        OnClick = HideDistancesMenuItemClick
+      end
+      object N6: TMenuItem
+        Caption = '-'
+      end
       object StartRouteMenuItem: TMenuItem
         Caption = 'Start'
         OnClick = StartRouteMenuItemClick
@@ -490,19 +551,6 @@ object StarMapForm: TStarMapForm
       object StopRouteMenuItem: TMenuItem
         Caption = 'Stop'
         OnClick = StopRouteMenuItemClick
-      end
-      object OptimizeRouteMenuItem: TMenuItem
-        Caption = 'Optimize'
-        OnClick = OptimizeRouteMenuItemClick
-      end
-      object ClearRouteMenuItem: TMenuItem
-        Caption = 'Clear'
-        OnClick = ClearRouteMenuItemClick
-      end
-      object HideDistancesMenuItem: TMenuItem
-        AutoCheck = True
-        Caption = 'Hide Distances'
-        OnClick = HideDistancesMenuItemClick
       end
       object N5: TMenuItem
         Caption = '-'
@@ -533,6 +581,10 @@ object StarMapForm: TStarMapForm
     end
     object N2: TMenuItem
       Caption = '-'
+    end
+    object SetReferenceSystemMenuItem: TMenuItem
+      Caption = 'Set Reference System'
+      OnClick = SetReferenceSystemMenuItemClick
     end
     object CopySystemNameMenuItem: TMenuItem
       Caption = 'Copy System Name'
