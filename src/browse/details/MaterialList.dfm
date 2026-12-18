@@ -5,6 +5,7 @@ object MaterialListForm: TMaterialListForm
   ClientHeight = 588
   ClientWidth = 393
   Color = clBtnFace
+  DoubleBuffered = True
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -13
@@ -12,6 +13,7 @@ object MaterialListForm: TMaterialListForm
   Font.Style = []
   Position = poScreenCenter
   OnCreate = FormCreate
+  OnShow = FormShow
   TextHeight = 16
   object Panel1: TPanel
     Left = 0

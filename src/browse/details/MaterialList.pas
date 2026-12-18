@@ -5,7 +5,7 @@ interface
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
   Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.ComCtrls, Vcl.StdCtrls, Vcl.ExtCtrls, System.Types,
-  System.StrUtils, System.JSON, DataSource;
+  System.StrUtils, System.JSON, DataTypes, DataSource;
 
 type
   TMaterialListForm = class(TForm)
@@ -23,6 +23,7 @@ type
     procedure JSONButtonClick(Sender: TObject);
     procedure CopyButtonClick(Sender: TObject);
     procedure ListViewDblClick(Sender: TObject);
+    procedure FormShow(Sender: TObject);
   private
     { Private declarations }
     FCurrentCType: TConstructionType;
@@ -59,6 +60,12 @@ begin
   JSONButton.Visible := Opts.Flags['DevMode'];
   PasteButton.Visible := Opts.Flags['DevMode'];
   ListView.Items.Clear;
+end;
+
+procedure TMaterialListForm.FormShow(Sender: TObject);
+begin
+  ReApplyWindowStyles(self);
+
 end;
 
 procedure TMaterialListForm.JSONButtonClick(Sender: TObject);

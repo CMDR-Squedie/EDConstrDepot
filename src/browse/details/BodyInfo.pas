@@ -4,7 +4,7 @@ interface
 
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
-  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls, DataSource, Settings,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls, DataTypes, DataSource, Settings,
   System.StrUtils, System.DateUtils, Vcl.ComCtrls, Vcl.Menus, System.Math;
 
 type
@@ -116,6 +116,7 @@ end;
 
 procedure TBodyInfoForm.FormShow(Sender: TObject);
 begin
+  ReApplyWindowStyles(self);
   CommentEdit.SetFocus;
 end;
 

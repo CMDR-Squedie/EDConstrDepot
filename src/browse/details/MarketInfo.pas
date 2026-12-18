@@ -5,7 +5,7 @@ interface
 uses
   Winapi.Windows, Winapi.Messages, Winapi.CommCtrl, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
   Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.ComCtrls,
-  DataSource, System.JSON, System.StrUtils, Vcl.Menus, System.Types;
+  DataTypes, DataSource, System.JSON, System.StrUtils, Vcl.Menus, System.Types;
 
 type
   TMarketInfoForm = class(TForm, IEDDataListener)
@@ -28,6 +28,7 @@ type
     N2: TMenuItem;
     ShowDiffIgnoreStockLevelMenuItem: TMenuItem;
     ShowDiffIgnoreStockLevel2MenuItem: TMenuItem;
+    ShowDemandMenuItem: TMenuItem;
     procedure ListViewDblClick(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure CloseComparisonButtonClick(Sender: TObject);
@@ -42,6 +43,8 @@ type
       WheelDelta: Integer; MousePos: TPoint; var Handled: Boolean);
     procedure ListViewCompare(Sender: TObject; Item1, Item2: TListItem;
       Data: Integer; var Compare: Integer);
+    procedure ShowDemandMenuItemClick(Sender: TObject);
+    procedure FormShow(Sender: TObject);
   private
     { Private declarations }
     SortColumn: Integer;
@@ -51,6 +54,7 @@ type
     FSharedItems: TStringList;
     FSelectedCommodities: TStringList;
     FLastScrollBarPos: Integer;
+    FShowDemand: Boolean;
     Comparing: Boolean;
     procedure UpdateItems;
     procedure InternalSetCategory(s: string; sl: TStringList; clearself: Boolean);
@@ -102,6 +106,11 @@ procedure TMarketInfoForm.FormMouseWheel(Sender: TObject; Shift: TShiftState;
 begin
   if not self.Active then
     self.BringToFront;
+end;
+
+procedure TMarketInfoForm.FormShow(Sender: TObject);
+begin
+  ReApplyWindowStyles(self);
 end;
 
 procedure TMarketInfoForm.ListViewCompare(Sender: TObject; Item1, Item2: TListItem;
@@ -199,6 +208,7 @@ var i,i2: Integer;
     fsarr: TStringDynArray;
 begin
   Comparing := comparef;
+  FShowDemand := False;
   FCurrentMarket := m.MarketId;
   FCurrentCategory := '';
   FSelectedCommodities.Clear;
@@ -221,6 +231,16 @@ begin
     FSelectedCommodities.Sorted := True;
   end;
   FSharedItems.Clear;
+  UpdateItems;
+end;
+
+procedure TMarketInfoForm.ShowDemandMenuItemClick(Sender: TObject);
+begin
+  FShowDemand := not FShowDemand;
+  if not FShowDemand then
+    ListView.Columns[1].Caption := 'Supply'
+  else
+    ListView.Columns[1].Caption := 'Demand';
   UpdateItems;
 end;
 
@@ -410,6 +430,12 @@ begin
       for i := 0 to jarr.Count - 1 do
       begin
         s := jarr.Items[i].GetValue<string>('Stock');
+        if FShowDemand then
+        begin
+          s := jarr.Items[i].GetValue<string>('Demand');
+          if s = '1' then s := '0';
+        end;
+
         q := StrToInt(s);
         if q = 0 then continue;
         
@@ -429,6 +455,9 @@ begin
        
         addSubItem(Format('%.0n', [double(q)]));
         s := jarr.Items[i].GetValue<string>('SellPrice');
+        {if FShowDemand then
+          s := jarr.Items[i].GetValue<string>('BuyPrice');    }
+
         p := StrToInt(s);
         addSubItem(Format('%.0n', [double(p)]));
         s := '';

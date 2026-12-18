@@ -5,6 +5,7 @@ object MarketInfoForm: TMarketInfoForm
   ClientHeight = 729
   ClientWidth = 368
   Color = clBtnFace
+  DoubleBuffered = True
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -13
@@ -14,6 +15,7 @@ object MarketInfoForm: TMarketInfoForm
   OnClose = FormClose
   OnCreate = FormCreate
   OnMouseWheel = FormMouseWheel
+  OnShow = FormShow
   TextHeight = 16
   object VertDivider2: TShape
     Left = 367
@@ -183,6 +185,10 @@ object MarketInfoForm: TMarketInfoForm
     object N1: TMenuItem
       Caption = '-'
       Visible = False
+    end
+    object ShowDemandMenuItem: TMenuItem
+      Caption = 'Toggle Demand'
+      OnClick = ShowDemandMenuItemClick
     end
     object CopyMenuItem: TMenuItem
       Caption = 'Copy'
