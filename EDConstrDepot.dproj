@@ -72,6 +72,7 @@
         <UWP_DelphiLogo150>$(BDS)\bin\Artwork\Windows\UWP\delphi_UwpDefault_150.png</UWP_DelphiLogo150>
         <SanitizedProjectName>EDConstrDepot</SanitizedProjectName>
         <Custom_Styles>&quot;Charcoal Dark Slate|VCLSTYLE|$(BDSCOMMONDIR)\Styles\CharcoalDarkSlate.vsf&quot;</Custom_Styles>
+        <DCC_Define>SKIA;$(DCC_Define)</DCC_Define>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base_Win32)'!=''">
         <DCC_UsePackage>vclwinx;fmx;vclie;DbxCommonDriver;bindengine;IndyIPCommon;VCLRESTComponents;FireDACCommonODBC;FireDACCommonDriver;appanalytics;IndyProtocols;vclx;Skia.Package.RTL;IndyIPClient;dbxcds;vcledge;bindcompvclwinx;bindcompfmx;inetdb;FireDACSqliteDriver;DbxClientDriver;soapmidas;vclactnband;fmxFireDAC;dbexpress;DBXMySQLDriver;VclSmp;inet;vcltouch;fmxase;dbrtl;Skia.Package.FMX;fmxdae;FireDACMSAccDriver;CustomIPTransport;vcldsnap;DBXInterBaseDriver;IndySystem;Skia.Package.VCL;vcldb;vclFireDAC;bindcomp;FireDACCommon;IndyCore;RESTBackendComponents;bindcompdbx;rtl;FireDACMySQLDriver;FireDACADSDriver;RESTComponents;DBXSqliteDriver;vcl;IndyIPServer;dsnapxml;dsnapcon;adortl;vclimg;FireDACPgDriver;FireDAC;inetdbxpress;xmlrtl;tethering;bindcompvcl;dsnap;CloudService;fmxobj;bindcompvclsmp;soaprtl;soapserver;FireDACIBDriver;$(DCC_UsePackage)</DCC_UsePackage>
@@ -119,6 +120,7 @@
         <VerInfo_Build>1</VerInfo_Build>
         <VerInfo_Keys>CompanyName=;FileDescription=$(MSBuildProjectName);FileVersion=1.0.22.1;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=;ProgramID=com.embarcadero.$(MSBuildProjectName);ProductName=$(MSBuildProjectName);ProductVersion=1.0.0.0;Comments=</VerInfo_Keys>
         <VerInfo_Release>22</VerInfo_Release>
+        <Debugger_RunParams>-no-jrnl</Debugger_RunParams>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1_Win64)'!=''">
         <AppDPIAwarenessMode>PerMonitorV2</AppDPIAwarenessMode>
@@ -149,91 +151,85 @@ $(PostBuildEvent)]]></PostBuildEvent>
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
-        <DCCReference Include="Main.pas">
-            <Form>EDCDForm</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="Splash.pas">
+        <DCCReference Include="src\utils\Splash.pas">
             <Form>SplashForm</Form>
         </DCCReference>
-        <DCCReference Include="Markets.pas">
+        <DCCReference Include="src\utils\Toolbar.pas">
+            <Form>ToolbarForm</Form>
+        </DCCReference>
+        <DCCReference Include="src\utils\ToolTip.pas">
+            <Form>TooltipForm</Form>
+        </DCCReference>
+        <DCCReference Include="src\utils\Memo.pas">
+            <Form>MemoForm</Form>
+        </DCCReference>
+        <DCCReference Include="src\Main.pas">
+            <Form>EDCDForm</Form>
+        </DCCReference>
+        <DCCReference Include="src\data\DataTypes.pas"/>
+        <DCCReference Include="src\data\DataSource.pas"/>
+        <DCCReference Include="src\settings\Settings.pas"/>
+        <DCCReference Include="src\settings\SettingsGUI.pas">
+            <Form>SettingsForm</Form>
+        </DCCReference>
+        <DCCReference Include="src\browse\Markets.pas">
             <Form>MarketsForm</Form>
         </DCCReference>
-        <DCCReference Include="Settings.pas"/>
-        <DCCReference Include="DataSource.pas"/>
-        <DCCReference Include="SettingsGUI.pas">
-            <Form>SettingsForm</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="Colonies.pas">
+        <DCCReference Include="src\browse\Colonies.pas">
             <Form>ColoniesForm</Form>
-            <FormType>dfm</FormType>
         </DCCReference>
-        <DCCReference Include="SystemPict.pas">
-            <Form>SystemPictForm</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="SystemInfo.pas">
-            <Form>SystemInfoForm</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="StationInfo.pas">
-            <Form>StationInfoForm</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="MarketInfo.pas">
-            <Form>MarketInfoForm</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="ConstrTypes.pas">
-            <Form>ConstrTypesForm</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="Toolbar.pas">
-            <Form>ToolbarForm</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="ToolTip.pas">
-            <Form>TooltipForm</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="StarMap.pas">
-            <Form>StarMapForm</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="Summary.pas">
-            <Form>SummaryForm</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="Bodies.pas">
+        <DCCReference Include="src\browse\Bodies.pas">
             <Form>BodiesForm</Form>
-            <FormType>dfm</FormType>
         </DCCReference>
-        <DCCReference Include="Memo.pas">
-            <Form>MemoForm</Form>
-            <FormType>dfm</FormType>
+        <DCCReference Include="src\browse\ConstrTypes.pas">
+            <Form>ConstrTypesForm</Form>
         </DCCReference>
-        <DCCReference Include="Solver.pas">
-            <Form>SolverForm</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="BodyInfo.pas">
-            <Form>BodyInfoForm</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="MaterialList.pas">
+        <DCCReference Include="src\browse\details\MaterialList.pas">
             <Form>MaterialListForm</Form>
         </DCCReference>
-        <DCCReference Include="TradeRoutes.pas">
+        <DCCReference Include="src\browse\details\MarketInfo.pas">
+            <Form>MarketInfoForm</Form>
+        </DCCReference>
+        <DCCReference Include="src\browse\details\BodyInfo.pas">
+            <Form>BodyInfoForm</Form>
+        </DCCReference>
+        <DCCReference Include="src\map\StarMap.pas">
+            <Form>StarMapForm</Form>
+        </DCCReference>
+        <DCCReference Include="src\colony\SystemPict.pas">
+            <Form>SystemPictForm</Form>
+        </DCCReference>
+        <DCCReference Include="src\colony\SystemInfo.pas">
+            <Form>SystemInfoForm</Form>
+        </DCCReference>
+        <DCCReference Include="src\colony\StationInfo.pas">
+            <Form>StationInfoForm</Form>
+        </DCCReference>
+        <DCCReference Include="src\colony\Solver.pas">
+            <Form>SolverForm</Form>
+        </DCCReference>
+        <DCCReference Include="src\dashboard\Chart.pas">
+            <Form>ChartForm</Form>
+        </DCCReference>
+        <DCCReference Include="src\dashboard\Summary.pas">
+            <Form>SummaryForm</Form>
+        </DCCReference>
+        <DCCReference Include="src\dashboard\Dashboard.pas">
+            <Form>DashboardForm</Form>
+        </DCCReference>
+        <DCCReference Include="src\wip\TradeRoutes.pas">
             <Form>TradeRoutesForm</Form>
         </DCCReference>
-        <DCCReference Include="Chart.pas">
-            <Form>ChartForm</Form>
-            <FormType>dfm</FormType>
+        <DCCReference Include="src\map\StarMap3D.pas">
+            <Form>StarMap3DForm</Form>
         </DCCReference>
-        <DCCReference Include="Dashboard.pas">
-            <Form>DashboardForm</Form>
+        <DCCReference Include="src\map\SystemMap.pas">
+            <Form>SystemMapForm</Form>
+        </DCCReference>
+        <DCCReference Include="src\colony\SystemActions.pas">
+            <Form>SysActions</Form>
             <FormType>dfm</FormType>
+            <DesignClass>TFrame</DesignClass>
         </DCCReference>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
@@ -261,6 +257,70 @@ $(PostBuildEvent)]]></PostBuildEvent>
                 </Excluded_Packages>
             </Delphi.Personality>
             <Deployment Version="4">
+                <DeployFile Condition="'$(SKIADIR)'==''" Required="true" LocalName="$(BDS)\bin64\sk4d.dll" Configuration="Debug" Class="Skia">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>sk4d.dll</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile Condition="'$(SKIADIR)'==''" Required="true" LocalName="$(BDS)\bin64\sk4d.dll" Configuration="Release" Class="Skia">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>sk4d.dll</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile Condition="'$(SKIADIR)'==''" Required="true" LocalName="$(BDS)\bin\sk4d.dll" Configuration="Debug" Class="Skia">
+                    <Platform Name="Win32">
+                        <RemoteDir>.\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>sk4d.dll</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile Condition="'$(SKIADIR)'==''" Required="true" LocalName="$(BDS)\bin\sk4d.dll" Configuration="Release" Class="Skia">
+                    <Platform Name="Win32">
+                        <RemoteDir>.\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>sk4d.dll</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile Condition="'$(SKIADIR)'!=''" Required="true" LocalName="$(SKIADIR)\Binary\Shared\Win32\sk4d.dll" Configuration="Debug" Class="Skia">
+                    <Platform Name="Win32">
+                        <RemoteDir>.\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>sk4d.dll</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile Condition="'$(SKIADIR)'!=''" Required="true" LocalName="$(SKIADIR)\Binary\Shared\Win32\sk4d.dll" Configuration="Release" Class="Skia">
+                    <Platform Name="Win32">
+                        <RemoteDir>.\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>sk4d.dll</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile Condition="'$(SKIADIR)'!=''" Required="true" LocalName="$(SKIADIR)\Binary\Shared\Win64\sk4d.dll" Configuration="Debug" Class="Skia">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>sk4d.dll</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
+                <DeployFile Condition="'$(SKIADIR)'!=''" Required="true" LocalName="$(SKIADIR)\Binary\Shared\Win64\sk4d.dll" Configuration="Release" Class="Skia">
+                    <Platform Name="Win64">
+                        <RemoteDir>.\</RemoteDir>
+                        <Operation>0</Operation>
+                        <RemoteName>sk4d.dll</RemoteName>
+                        <Overwrite>true</Overwrite>
+                    </Platform>
+                </DeployFile>
                 <DeployFile LocalName="Win32\Debug\EDConstrDepot.exe" Configuration="Debug" Class="ProjectOutput">
                     <Platform Name="Win32">
                         <RemoteName>EDConstrDepot.exe</RemoteName>
