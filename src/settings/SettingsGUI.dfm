@@ -5,6 +5,7 @@ object SettingsForm: TSettingsForm
   ClientHeight = 872
   ClientWidth = 623
   Color = clSilver
+  DoubleBuffered = True
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -13

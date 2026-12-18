@@ -47,7 +47,7 @@ implementation
 
 {$R *.dfm}
 
-uses Settings, Main, Markets, MarketInfo, DataSource, Splash, Colonies,
+uses Settings, Main, Markets, MarketInfo, DataTypes, DataSource, Splash, Colonies,
   SystemInfo, StationInfo, ConstrTypes, MaterialList, Toolbar, ToolTip, StarMap,
   Summary, Bodies, BodyInfo, Dashboard;
 
@@ -135,6 +135,7 @@ begin
   DefineFlag('ShowDividers','');
   DefineOpt('ShowIndicators','0-no indicators; 1-solid/hollow indicators; 2-hollow indicators only',0,2,'');
   DefineFlag('ShowDistance','shows number of jumps there and back and exact Ly distance to markets');
+  DefineOpt('MaxMarketHops','maximum number of jumps to and from a market',2,1000,'');
   DefineOpt('IncludeSupply','0-no supply hint; 1-full capacity supply; 2-full request supply',0,2,'');
 
   DefineGroup('MARKETS & COLONIES');

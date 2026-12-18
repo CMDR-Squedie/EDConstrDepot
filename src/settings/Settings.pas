@@ -2,12 +2,13 @@
 
 interface
 
-uses Winapi.Windows, System.SysUtils, System.Classes, System.IniFiles, Vcl.Forms;
+uses Winapi.Windows, Winapi.Dwmapi, Winapi.UxTheme, System.SysUtils, System.Classes, System.IniFiles, Vcl.Forms;
 
 type TSettings = class (THashedStringList)
   private
     FDefaults: THashedStringList;
     FFileName: string;
+    procedure SetInt(const Name: string; v: Integer);
     function GetInt(const Name: string): Integer;
     procedure SetFlag(const Name: string; v: Boolean);
     function GetFlag(const Name: string): Boolean;
@@ -19,7 +20,7 @@ type TSettings = class (THashedStringList)
     MaxIdleDockTime: Integer;
     DockToUndockTime: Integer;
     MaxColonyDist: Integer;
-    property Int[const Name: string]: Integer read GetInt;
+    property Int[const Name: string]: Integer read GetInt write SetInt;
     property Flags[const Name: string]: Boolean read GetFlag write SetFlag;
     property Val[const Name: string]: string read GetVal write SetVal; default;
 //    property Defaults[const Name: string]: string read GetDefaults write SetDefaults;
@@ -32,9 +33,12 @@ end;
 var Opts: TSettings;
 
 procedure ApplyWindowOpts(form: TForm; tag: string; const erronlyf: Boolean = false);
+procedure ReApplyWindowStyles(form: TForm);
 procedure SaveWindowOpts(form: TForm; tag: string);
 
 implementation
+
+//these are app startup/cleanup only
 
 procedure ApplyWindowOpts(form: TForm; tag: string; const erronlyf: Boolean = false);
 begin
@@ -44,9 +48,23 @@ begin
   form.Width := StrToIntDef(Opts[tag + '.Width'],form.Width);
   form.Height := StrToIntDef(Opts[tag + '.Height'],form.Height);
   form.Left := StrToIntDef(Opts[tag + '.Left'],(Screen.Width - form.Width) div 2);
-  form.Top := StrToIntDef(Opts[tag+ '.Top'],0);
+  form.Top := StrToIntDef(Opts[tag+ '.Top'],(Screen.Height - form.Height) div 2);
   if -form.Left > form.Width then form.Left := 0;
   if -form.Top > form.Height then form.Top := 0;
+
+end;
+
+//VCL recreates window handles often, this is volatile and needs to be repeated in OnShow
+procedure ReApplyWindowStyles(form: TForm);
+var
+  UseDarkMode: BOOL;
+begin
+  if Opts.Flags['DarkMode'] then
+  begin
+//    SetWindowTheme(form.Handle, 'DarkMode_Explorer', nil);
+    UseDarkMode := True;
+    DwmSetWindowAttribute(form.Handle, DWMWA_USE_IMMERSIVE_DARK_MODE, @UseDarkMode, SizeOf(UseDarkMode));
+  end;
 end;
 
 procedure SaveWindowOpts(form: TForm; tag: string);
@@ -93,6 +111,11 @@ begin
   Values[Name] := IntToStr(Ord(v));
 end;
 
+procedure TSettings.SetInt(const Name: string; v: Integer);
+begin
+  Values[Name] := IntToStr(v);
+end;
+
 function TSettings.GetInt(const Name: string): Integer;
 begin
   Result := StrToIntDef(GetVal(Name),0);
@@ -113,6 +136,7 @@ end;
 
 procedure TSettings.Save;
 begin
+  CopyFile(PChar(FFileName + '.bkp'),PChar(FFileName + '.bkp.old'),false);
   CopyFile(PChar(FFileName),PChar(FFileName + '.bkp'),false);
   try SaveToFile(FFileName); except end;
 end;
@@ -146,6 +170,7 @@ begin
   FDefaults.Values['ShowRecentMarket'] := '1';
   FDefaults.Values['ShowBestMarket'] := '1';
   FDefaults.Values['ShowNearMarkets'] := '0';
+  FDefaults.Values['MaxMarketHops'] := '99';
   FDefaults.Values['SelectedMarket'] := 'auto';
   FDefaults.Values['ShowDividers'] := '1';
   FDefaults.Values['ShowIndicators'] := '2';
@@ -190,6 +215,7 @@ begin
   FDefaults.Values['BaseWidthText'] := '00000';
   FDefaults.Values['AnyMarketAsDepot'] := '0'; //this enables using any market type as FC, future use
   FDefaults.Values['JournalStart'] := '2025-04-14';    //trailblazers journals start
+  FDefaults.Values['JournalCopy'] := '1';    //keep and use local copy of journals
   FDefaults.Values['AllowMoreWindows'] := '0';
   FDefaults.Values['MaxIdleDockTime'] := '60';  //to eliminate AFK time when docked to depot, seconds
   FDefaults.Values['DockToUndockTime'] := '15'; //
