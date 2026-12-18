@@ -16,6 +16,7 @@ object SystemPictForm: TSystemPictForm
   Position = poDesigned
   OnCloseQuery = FormCloseQuery
   OnCreate = FormCreate
+  OnShow = FormShow
   TextHeight = 15
   object SysImage: TImage
     Left = 0

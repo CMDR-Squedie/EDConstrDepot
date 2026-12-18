@@ -5,7 +5,7 @@ interface
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
   Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.Mask, Vcl.ExtCtrls,
-  Vcl.ComCtrls,DataSource, System.Math, Vcl.Menus, Vcl.CheckLst, System.StrUtils;
+  Vcl.ComCtrls, DataTypes, DataSource, System.Math, Vcl.Menus, Vcl.CheckLst, System.StrUtils;
 
 type
   TSolverForm = class(TForm)
@@ -87,6 +87,7 @@ type
     procedure SaveButtonClick(Sender: TObject);
     procedure Label7MouseEnter(Sender: TObject);
     procedure Label7MouseLeave(Sender: TObject);
+    procedure FormShow(Sender: TObject);
   private
     { Private declarations }
     FCP2,FCP3: Integer;
@@ -100,7 +101,7 @@ type
     procedure ResetOptions;
   public
     { Public declarations }
-    procedure SetSystem(sys: TStarSystem; CP2,CP3: Integer; const restoref: Boolean = false);
+    procedure SetSystem(sys: TStarSystem; const restoref: Boolean = false);
     procedure ApplySettings;
     property CurrentSystem: TStarSystem read FCurrentSystem;
   end;
@@ -138,7 +139,7 @@ begin
   cd.MarketId := GUIDToString(UUID);
   DataSrc.Constructions.AddObject(cd.MarketID,cd);
   FCurrentSystem.UpdateSave;
-  SetSystem(FCurrentSystem,FCP2,FCP3); //refresh
+  SetSystem(FCurrentSystem); //refresh
   SolveButtonClick(nil);
 end;
 
@@ -230,7 +231,7 @@ begin
 
 end;
 
-procedure TSolverForm.SetSystem(sys: TStarSystem; CP2,CP3: Integer; const restoref: Boolean = false);
+procedure TSolverForm.SetSystem(sys: TStarSystem; const restoref: Boolean = false);
 var i,orbTaken,surfTaken,bOrd,techBonus: Integer;
     ct: TConstructionType;
     item: TListItem;
@@ -279,8 +280,11 @@ begin
 
   end;
 
-  FCP2 := CP2;
-  FCP3 := CP3;
+  FCurrentSystem.UpdateConstructions;
+  FCurrentSystem.ResolveConstructions;
+
+  FCP2 := FCurrentSystem.CP2[0];
+  FCP3 := FCurrentSystem.CP3[0];
 
   FPrioConstructions.Clear;
   FT23Primary := False;
@@ -428,17 +432,27 @@ begin
   ResetOptions;
 end;
 
+procedure TSolverForm.FormShow(Sender: TObject);
+begin
+  ReApplyWindowStyles(self);
+end;
+
 procedure TSolverForm.GoalT3SurfEditChange(Sender: TObject);
 begin
   GoalCombo.ItemIndex := 2;
 end;
 
 procedure TSolverForm.Label7MouseEnter(Sender: TObject);
+var s: string;
 begin
+  s := '';
+
   if Sender is TControl then
-  if TControl(Sender).Hint <> '' then
+    if TControl(Sender).Hint <> '' then
+      s := TControl(Sender).Hint;
+  if s <> '' then
   begin
-    StatsHelpLabel.Caption := TControl(Sender).Hint;
+    StatsHelpLabel.Caption := s;
     StatsHelpLabel.Visible := True;
   end;
 end;
@@ -490,6 +504,11 @@ type
   TSlotPolicy = (spNone,spBalance,spAlternate,spOrbFirst,spSurfFirst);
   TSlotType = (stAny,stOrb,stSurf);
 
+  TUnlockBonus = record
+    OrbBonus: Extended;
+    SurfBonus: Extended;
+  end;
+
 procedure TSolverForm.SolveButtonClick(Sender: TObject);
 var item: TListItem;
     OrbSlots,SurfSlots,AsterSlots,OrbReserved,SurfReserved: Integer;
@@ -510,6 +529,86 @@ var item: TListItem;
     constrNr: Integer;
     slotPolicy: TSlotPolicy;
     reqSlot,lastReqSlot: TSlotType;
+    freeSlots,maxAllowedDebt: Integer;
+    unlockBonuses: array of TUnlockBonus;
+    initFreeOrb, initFreeSurf: Integer;
+
+    function calcBaseUtility(act: TConstructionType): Extended;
+    var baseReqTot: Integer;
+    begin
+      Result := 0;
+      if act = nil then Exit;
+
+      if not outpostsf then
+        if (act.Category = 'Outpost') or (act.Category = 'Planetary Port') then Exit;
+      if not hubsf then
+        if act.Category = 'Hub' then Exit;
+      if FInflList.Count > 0 then
+        if (act.Influence <> '') and (FInflList.IndexOf(act.Influence) < 0) then Exit;
+
+      // no panic modifiers here! just the base utility
+      baseReqTot := DevTrackBar.Position + TechTrackBar.Position + SecTrackBar.Position +
+                    WealthTrackBar.Position + StdLivTrackBar.Position;
+
+      Result := act.DevLev * 0.0020 +
+                act.TechLev * 0.0010 +
+                act.WealthLev * 0.0005 +
+                act.StdLivLev * 0.0005 +
+                act.SecLev * 0.0002 +
+                act.Score * 0.0001;
+
+      if baseReqTot > 0 then
+        Result := Result +
+          act.DevLev * (DevTrackBar.Position / baseReqTot) +
+          act.TechLev * (TechTrackBar.Position / baseReqTot) +
+          act.SecLev * (SecTrackBar.Position / baseReqTot) +
+          act.WealthLev * (WealthTrackBar.Position / baseReqTot) +
+          act.StdLivLev * (StdLivTrackBar.Position / baseReqTot);
+    end;
+
+    procedure calcUnlockBonuses;
+    var i, j, cnt: Integer;
+        ctA, ctB: TConstructionType;
+        utilB: Extended;
+    begin
+      cnt := DataSrc.ConstructionTypes.Count;
+      SetLength(unlockBonuses, cnt);
+      for i := 0 to cnt - 1 do
+      begin
+        unlockBonuses[i].OrbBonus := 0;
+        unlockBonuses[i].SurfBonus := 0;
+      end;
+
+      for j := 0 to cnt - 1 do
+      begin
+        ctB := DataSrc.ConstructionTypes.TypeByIdx[j];
+        if (ctB = nil) or (ctB.Dependencies = '') then Continue;
+
+        if ctB.CheckDependencies(FConstrList) then Continue;
+
+        utilB := calcBaseUtility(ctB);
+        if utilB <= 0 then Continue;
+
+        for i := 0 to cnt - 1 do
+        begin
+          ctA := DataSrc.ConstructionTypes.TypeByIdx[i];
+          if Pos(ctA.Id,ctB.Dependencies) > 0 then //todo: check actual list
+          begin
+            if ctB.IsOrbital then
+            begin
+              if utilB > unlockBonuses[i].OrbBonus then
+                unlockBonuses[i].OrbBonus := utilB;
+            end
+            else
+            begin
+              if utilB > unlockBonuses[i].SurfBonus then
+                unlockBonuses[i].SurfBonus := utilB;
+            end;
+            Break;
+          end;
+        end;
+      end;
+    end;
 
     procedure updateReserved;
     var i,maxT3,maxT2: Integer;
@@ -626,6 +725,8 @@ var item: TListItem;
     var act: TConstructionType;
         i: Integer;
         pts,bestPts: Extended;
+        gammaOrb,gammaSurf: Extended;
+        freeOrbAfter, freeSurfAfter: Integer;
     begin
       ct := nil;
       bestPts := minPts;
@@ -692,12 +793,20 @@ var item: TListItem;
         if not (bld in [nT1Port,nT1SurfPort]) then
         if (reqTot > 0) and (statTot <> 0) then
         begin
+          if (reqStdLiv > 0) and (act.StdLivLev < 0) then
+            if AStdLivLev + act.StdLivLev < maxAllowedDebt then
+              if (AStdLivLev < OrbSlots + SurfSlots) then continue;
+          if (reqSec > 0) and (act.SecLev < 0) then
+            if ASecLev + act.SecLev < maxAllowedDebt then
+              if (ASecLev < OrbSlots + SurfSlots) then continue;
+        {
           if (reqStdLiv > 0) and (act.StdLivLev < 0) and (AStdLivLev < 0) then
             if (AStdLivLev < reqStdLiv-act.StdLivLev) then
               if (AStdLivLev < OrbSlots + SurfSlots) then continue;
           if (reqSec > 0) and (act.SecLev < 0) then
             if (ASecLev < reqSec-act.SecLev) then
               if (ASecLev < OrbSlots + SurfSlots) then continue;
+         }
         end;
 
         //assign some base tiny weight for all stats, eg. if no economy influence is selected
@@ -722,6 +831,28 @@ var item: TListItem;
           if (reqStdLiv > 1) then pts := pts + act.StdLivLev * 0.1;
         end;
         }
+
+
+        // bonus for unlocking future constructions
+        if (unlockBonuses[i].OrbBonus > 0) or (unlockBonuses[i].SurfBonus > 0) then
+          if FConstrList.IndexOf(act) < 0 then
+          begin
+            freeOrbAfter := (OrbSlots - OrbReserved) - Ord(act.IsOrbital);
+            freeSurfAfter := (SurfSlots - SurfReserved) - Ord(not act.IsOrbital);
+
+            //make gamma factor drop when using up slots
+            if (freeOrbAfter > 0) and (unlockBonuses[i].OrbBonus > 0) then
+            begin
+              gammaOrb := 0.6 * (freeOrbAfter / initFreeOrb);
+              pts := pts + unlockBonuses[i].OrbBonus * Min(0.6, gammaOrb);
+            end;
+
+            if (freeSurfAfter > 0) and (unlockBonuses[i].SurfBonus > 0) then
+            begin
+              gammaSurf := 0.6 * (freeSurfAfter / initFreeSurf);
+              pts := pts + unlockBonuses[i].SurfBonus * Min(0.6, gammaSurf);
+            end;
+          end;
 
         //correct the score for requested stats proportions
         if reqTot > 0 then
@@ -771,7 +902,7 @@ var item: TListItem;
 
       //keep the stats within 5% margin of trackbar proportions
       if (AStatLev/orgStatTot > 1.05 * reqStat/reqTot) then
-        reqStat := 1;
+        reqStat := Max(1, reqStat div 3);
 
       //prioritize if stat severely lags behind
       if (AStatLev/orgStatTot < 0.10 * reqStat/reqTot) then
@@ -782,7 +913,9 @@ var item: TListItem;
     end;
 
     procedure updateReqStats;
-    var balStep: Integer;
+    var
+      balStep: Integer;
+      reqPanic: Integer;
     begin
 
       reqSec := SecTrackBar.Position;
@@ -794,11 +927,14 @@ var item: TListItem;
       //apply higher priority if stats go negative
       if nonegf then
       begin
-        if (reqSec > 0) and (ASecLev < 0) then reqSec := 50;
-        if (reqWealth > 0) and (AWealthLev < 0) then reqStdLiv := 50;
-        if (reqStdLiv > 0) and (AStdLivLev < 0) then reqStdLiv := 50;
-        if (reqDev > 0) and (ADevLev < 0) then reqDev := 50;
-        if (reqTech > 0) and (ATechLev < 0) then reqTech := 50;
+        //maxAllowedDebt := 0;
+        reqPanic := Max(20, 50 - freeSlots);
+
+        if (reqSec > 0) and (ASecLev < maxAllowedDebt) then reqSec := reqPanic;
+        if (reqWealth > 0) and (AWealthLev < maxAllowedDebt) then reqWealth := reqPanic;
+        if (reqStdLiv > 0) and (AStdLivLev < maxAllowedDebt) then reqStdLiv := reqPanic;
+        if (reqDev > 0) and (ADevLev < maxAllowedDebt) then reqDev := reqPanic;
+        if (reqTech > 0) and (ATechLev < maxAllowedDebt) then reqTech := reqPanic;
       end;
 
       //do some stats balancing
@@ -969,6 +1105,9 @@ begin
 //    updateReqStats;
   end;
 
+  initFreeOrb := Max(1, OrbSlots - OrbReserved);
+  initFreeSurf := Max(1, SurfSlots - SurfReserved);
+  calcUnlockBonuses;
 
   asteroidOnlyf := False;
   lastReqSlot := stAny;
@@ -981,6 +1120,10 @@ begin
     reqBuild := nNone;
     prioT3portf := false;
     nextCt := nil;
+
+    freeSlots := (OrbSlots - OrbReserved) + (SurfSlots - SurfReserved);
+    maxAllowedDebt := -Min(3, freeSlots div 4);
+
     if balstatsf then
       updateReqStats;
 
@@ -1093,9 +1236,11 @@ begin
       //under most circumstances, t3 is priority
       //however, if t2 is ALSO requested and we are still under penalty threshold
       //build one t2 first as this will get us one CP3 point
+      //small systems only
       if reqBuild in [nT3Port,nT3SurfPort] then
         if (t23ports = 0) and (t2ToBuild > 0) then
-          reqBuild := nT2Port;
+          if OrbSlots + SurfSlots < 12 then
+            reqBuild := nT2Port;
           
 
       case reqBuild of

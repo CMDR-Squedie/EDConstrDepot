@@ -1,7 +1,6 @@
 object StationInfoForm: TStationInfoForm
   Left = 0
   Top = 0
-  BorderIcons = [biSystemMenu]
   Caption = 'Construction Info'
   ClientHeight = 609
   ClientWidth = 626

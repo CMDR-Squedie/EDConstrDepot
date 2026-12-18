@@ -12,6 +12,7 @@ object SolverForm: TSolverForm
   Font.Style = []
   Position = poScreenCenter
   OnCreate = FormCreate
+  OnShow = FormShow
   TextHeight = 16
   object ListView: TListView
     Left = 0
@@ -188,8 +189,9 @@ object SolverForm: TSolverForm
       Height = 16
       Hint = 
         'Stats influence:'#13#10'- commodity production (market stocks)'#13#10'- numb' +
-        'er of ships at shipyards'
+        'er of ships & outfitting modules'
       Caption = 'Development'
+      FocusControl = DevTrackBar
       OnMouseEnter = Label7MouseEnter
       OnMouseLeave = Label7MouseLeave
     end
@@ -199,9 +201,10 @@ object SolverForm: TSolverForm
       Width = 55
       Height = 16
       Hint = 
-        'Stats influence:'#13#10'- number of outfitting modules'#13#10'- service unlo' +
-        'ck for T1 outposts/ports'
+        'Stats influence:'#13#10'- number of ships & outfitting modules'#13#10'- serv' +
+        'ice unlock for T1 outposts/ports'
       Caption = 'Technology'
+      FocusControl = TechTrackBar
       OnMouseEnter = Label7MouseEnter
       OnMouseLeave = Label7MouseLeave
     end
@@ -211,10 +214,11 @@ object SolverForm: TSolverForm
       Width = 43
       Height = 16
       Hint = 
-        'Stats influence (* unconfirmed):'#13#10' - interdiction risk, compr. n' +
-        'av beacon chance'#13#10' - int. factors and some commodities avail.'#13#10' ' +
-        '- security forces strength and response time *'
+        'Stats influence (* unconfirmed):'#13#10' - market prices, compr. nav b' +
+        'eacon chance'#13#10' - selected commodities availability'#13#10' - security ' +
+        'forces strength and response time *'
       Caption = 'Security'
+      FocusControl = SecTrackBar
       OnMouseEnter = Label7MouseEnter
       OnMouseLeave = Label7MouseLeave
     end
@@ -227,6 +231,7 @@ object SolverForm: TSolverForm
         'Stats influence (* unconfirmed):'#13#10'- none tangible'#13#10'- duration an' +
         'd chance of BGS states *'
       Caption = 'Wealth'
+      FocusControl = WealthTrackBar
       OnMouseEnter = Label7MouseEnter
       OnMouseLeave = Label7MouseLeave
     end
@@ -239,6 +244,7 @@ object SolverForm: TSolverForm
         'Stats influence (* unconfirmed):'#13#10'- none tangible'#13#10'- duration an' +
         'd chance of BGS states *'#13#10'- population growth and happiness *'
       Caption = 'Std of Living'
+      FocusControl = StdLivTrackBar
       OnMouseEnter = Label7MouseEnter
       OnMouseLeave = Label7MouseLeave
     end
@@ -609,7 +615,7 @@ object SolverForm: TSolverForm
       Height = 30
       Hint = 
         'Stats influence:'#13#10'- commodity production (market stocks)'#13#10'- numb' +
-        'er of ships at shipyards'
+        'er of ships & outfitting modules'
       Ctl3D = True
       Max = 20
       ParentCtl3D = False
@@ -624,8 +630,8 @@ object SolverForm: TSolverForm
       Width = 150
       Height = 28
       Hint = 
-        'Stats influence:'#13#10'- number of outfitting modules'#13#10'- service unlo' +
-        'ck for T1 outposts/ports'
+        'Stats influence:'#13#10'- number of ships & outfitting modules'#13#10'- serv' +
+        'ice unlock for T1 outposts/ports'
       Max = 20
       TabOrder = 11
       OnChange = TechTrackBarChange
@@ -638,9 +644,9 @@ object SolverForm: TSolverForm
       Width = 150
       Height = 32
       Hint = 
-        'Stats influence (* unconfirmed):'#13#10' - interdiction risk, compr. n' +
-        'av beacon chance'#13#10' - int. factors and some commodities avail.'#13#10' ' +
-        '- security forces strength and response time *'
+        'Stats influence (* unconfirmed):'#13#10' - market prices, compr. nav b' +
+        'eacon chance'#13#10' - selected commodities availability'#13#10' - security ' +
+        'forces strength and response time *'
       Max = 20
       TabOrder = 14
       OnChange = TechTrackBarChange
@@ -654,7 +660,7 @@ object SolverForm: TSolverForm
       Height = 32
       Hint = 
         'Stats influence (* unconfirmed):'#13#10'- none tangible'#13#10'- duration an' +
-        'd chance of BGS states *'
+        'd chance of BGS states *'#13#10'- market prices *'
       Max = 20
       TabOrder = 12
       OnChange = TechTrackBarChange
@@ -668,7 +674,7 @@ object SolverForm: TSolverForm
       Height = 32
       Hint = 
         'Stats influence (* unconfirmed):'#13#10'- none tangible'#13#10'- duration an' +
-        'd chance of BGS states *'#13#10'- population growth and happiness *'
+        'd chance of BGS states *'
       Max = 20
       TabOrder = 13
       OnChange = TechTrackBarChange

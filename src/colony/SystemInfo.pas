@@ -5,23 +5,15 @@ interface
 uses
   Winapi.Windows, Winapi.Messages, Winapi.CommCtrl, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
   Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.ComCtrls,
-  DataSource, System.Types, System.Math, System.JSON, System.StrUtils, Vcl.Menus,  Vcl.Imaging.pngimage,
-  Winapi.ShellAPI;
+  DataTypes, DataSource, System.Types, System.Math, System.JSON, System.StrUtils, Vcl.Menus,  Vcl.Imaging.pngimage,
+  Winapi.ShellAPI, System.Skia, Vcl.Skia, SystemMap, SystemActions;
 
 type
   TSystemInfoForm = class(TForm, IEDDataListener)
     ListView: TListView;
-    Panel1: TPanel;
-    SystemNameLabel: TLabel;
-    FactionsLabel: TLabel;
-    LastUpdateLabel: TLabel;
-    SystemAddrLabel: TLabel;
-    EDSMScanButton: TButton;
     ScrollBox: TScrollBox;
     SysImage: TImage;
     Splitter1: TSplitter;
-    ArchitectLabel: TLabel;
-    PopulationLabel: TLabel;
     PopupMenu: TPopupMenu;
     PastePictureMenuItem: TMenuItem;
     SavePictureMenuItem: TMenuItem;
@@ -30,68 +22,8 @@ type
     ClearPictureMenuItem: TMenuItem;
     N2: TMenuItem;
     FullPictureMenuItem: TMenuItem;
-    PopupMenu2: TPopupMenu;
-    AddConstructionMenuItem: TMenuItem;
-    DeleteConstructionMenuItem: TMenuItem;
-    N3: TMenuItem;
-    MarketInfoMenuItem: TMenuItem;
-    InfoPanel2: TPanel;
-    Label1: TLabel;
-    SecLabel: TLabel;
-    Label2: TLabel;
-    DevLabel: TLabel;
-    Label4: TLabel;
-    TechLabel: TLabel;
-    Label6: TLabel;
-    WealthLabel: TLabel;
-    Label8: TLabel;
-    LivLabel: TLabel;
-    PrimaryLabel: TLabel;
-    Label11: TLabel;
-    CP2Label: TLabel;
-    T2Label: TLabel;
-    CP3Label: TLabel;
-    QuickAddOrbitalSubMenu: TMenuItem;
-    QuickAddSurfaceSubMenu: TMenuItem;
-    CopyAllMenuItem: TMenuItem;
-    SecurityLabel: TLabel;
-    Label3: TLabel;
-    Label5: TLabel;
-    Label7: TLabel;
-    CommentEdit: TEdit;
-    SaveDataButton: TButton;
-    GoalsEdit: TEdit;
-    ObjectivesEdit: TEdit;
     NoPictureLabel: TLabel;
-    SetTypeSubMenu: TMenuItem;
-    QuickAddAsSubMenu: TMenuItem;
-    QuickAddAsFinishedMenuItem: TMenuItem;
-    QuickAddAsPlannedMenuItem: TMenuItem;
-    QuickAddAsInProgressMenuItem: TMenuItem;
     ReloadPictureMenuItem: TMenuItem;
-    Label10: TLabel;
-    InduLinksLabel1: TLabel;
-    HighLinksLabel1: TLabel;
-    RefiLinksLabel1: TLabel;
-    AgriLinksLabel1: TLabel;
-    ExtrLinksLabel1: TLabel;
-    TourLinksLabel1: TLabel;
-    MiliLinksLabel1: TLabel;
-    N4: TMenuItem;
-    AddSignalsSubMenu: TMenuItem;
-    AddBioSignalsMenuItem: TMenuItem;
-    AddGeoSignalsMenuItem: TMenuItem;
-    N5: TMenuItem;
-    Reset1: TMenuItem;
-    SlotsLabel: TLabel;
-    SetAsActiveMenuItem: TMenuItem;
-    ResourceReserveSubMenu: TMenuItem;
-    PristineReserveMenuItem: TMenuItem;
-    Major1: TMenuItem;
-    Low1: TMenuItem;
-    Depleted1: TMenuItem;
-    N6: TMenuItem;
-    Reset2: TMenuItem;
     FiltersPanel: TPanel;
     Label9: TLabel;
     PlannedCheck: TCheckBox;
@@ -101,39 +33,14 @@ type
     StationsCheck: TCheckBox;
     InProgressCheck: TCheckBox;
     FinishedCheck: TCheckBox;
-    EconomiesCheck: TCheckBox;
-    Label12: TLabel;
-    FiltersCheck: TCheckBox;
-    Label13: TLabel;
-    ShowUpLinksCheck: TCheckBox;
-    Label14: TLabel;
-    N7: TMenuItem;
-    MarketHistoryMenuItem: TMenuItem;
-    GroupAddRemoveMenuItem: TMenuItem;
-    Label15: TLabel;
-    TaskGroupEdit: TEdit;
-    EDSMScanLabel: TLabel;
     PopupMenu3: TPopupMenu;
-    IgnoredCheck: TCheckBox;
-    IgnoredLabel: TLabel;
-    Label0: TLabel;
-    ScoreLabel: TLabel;
-    BodyCommentMenuItem: TMenuItem;
-    SetPrimaryLocationMenuItem: TMenuItem;
-    SolverMenuItem: TMenuItem;
-    ConstructionTypesMenuItem: TMenuItem;
     LabelsSubMenu: TMenuItem;
     N8: TMenuItem;
     ClearAllLabelsMenuItem: TMenuItem;
     UndoBodyLabelMenuItem: TMenuItem;
     AddLabelsMenuItem: TMenuItem;
     NextPictLabel: TLabel;
-    N9: TMenuItem;
     Label25: TLabel;
-    Label26: TLabel;
-    Label27: TLabel;
-    Label28: TLabel;
-    Label29: TLabel;
     NoLabelsLabel: TLabel;
     BodyInfoPanel: TPanel;
     BodyInfoFrame: TShape;
@@ -163,13 +70,79 @@ type
     Label45: TLabel;
     HideSlotEditLabel: TLabel;
     BodyStationsLabel: TLabel;
+    MapScrollBox: TScrollBox;
+    MapPanel: TPanel;
+    RightBox: TPanel;
+    LeftBox: TScrollBox;
+    Panel1: TPanel;
+    SystemNameLabel: TLabel;
+    FactionsLabel: TLabel;
+    LastUpdateLabel: TLabel;
+    SystemAddrLabel: TLabel;
+    ArchitectLabel: TLabel;
+    PopulationLabel: TLabel;
+    SecurityLabel: TLabel;
+    Label3: TLabel;
+    Label5: TLabel;
+    Label7: TLabel;
+    Label15: TLabel;
+    EDSMScanLabel: TLabel;
+    IgnoredLabel: TLabel;
+    Label26: TLabel;
+    Label27: TLabel;
+    Label28: TLabel;
+    Label29: TLabel;
     Label17: TLabel;
+    EDSMScanButton: TButton;
+    CommentEdit: TEdit;
+    SaveDataButton: TButton;
+    GoalsEdit: TEdit;
+    ObjectivesEdit: TEdit;
+    TaskGroupEdit: TEdit;
+    IgnoredCheck: TCheckBox;
     AlterNameEdit: TEdit;
-    FreeSlotsCheck: TCheckBox;
-    Label20: TLabel;
-    Normal1: TMenuItem;
-    AlteredStatsCheck: TCheckBox;
+    ToggleViewButton: TButton;
+    InfoPanel2: TPanel;
+    Label1: TLabel;
+    SecLabel: TLabel;
+    Label2: TLabel;
+    DevLabel: TLabel;
+    Label4: TLabel;
+    TechLabel: TLabel;
+    Label6: TLabel;
+    WealthLabel: TLabel;
+    Label8: TLabel;
+    LivLabel: TLabel;
+    PrimaryLabel: TLabel;
+    Label11: TLabel;
+    CP2Label: TLabel;
+    T2Label: TLabel;
+    CP3Label: TLabel;
+    Label10: TLabel;
+    InduLinksLabel1: TLabel;
+    HighLinksLabel1: TLabel;
+    RefiLinksLabel1: TLabel;
+    AgriLinksLabel1: TLabel;
+    ExtrLinksLabel1: TLabel;
+    TourLinksLabel1: TLabel;
+    MiliLinksLabel1: TLabel;
+    SlotsLabel: TLabel;
+    Label0: TLabel;
+    ScoreLabel: TLabel;
     Label22: TLabel;
+    AlteredStatsCheck: TCheckBox;
+    EconomiesCheck: TCheckBox;
+    FreeSlotsCheck: TCheckBox;
+    ShowUpLinksCheck: TCheckBox;
+    ServLinksLabel1: TLabel;
+    TerrLinksLabel1: TLabel;
+    Label12: TLabel;
+    Label13: TLabel;
+    Shape1: TShape;
+    PlannerButton: TButton;
+    Label14: TLabel;
+    Label20: TLabel;
+    StatsCheck: TCheckBox;
     procedure FormCreate(Sender: TObject);
     procedure FormClose(Sender: TObject; var Action: TCloseAction);
     procedure EDSMScanButtonClick(Sender: TObject);
@@ -189,36 +162,23 @@ type
     procedure ClearPictureMenuItemClick(Sender: TObject);
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure ListViewDblClick(Sender: TObject);
-    procedure AddConstructionMenuItemClick(Sender: TObject);
     procedure SysImageClick(Sender: TObject);
-    procedure PopupMenu2Popup(Sender: TObject);
-    procedure MarketInfoMenuItemClick(Sender: TObject);
-    procedure DeleteConstructionMenuItemClick(Sender: TObject);
     procedure ListViewClick(Sender: TObject);
-    procedure QuickAddStationMenuItemClick(Sender: TObject);
     procedure CopyAllMenuItemClick(Sender: TObject);
     procedure SystemAddrLabelDblClick(Sender: TObject);
     procedure CommentEditChange(Sender: TObject);
     procedure SaveDataButtonClick(Sender: TObject);
     procedure ListViewMouseDown(Sender: TObject; Button: TMouseButton;
       Shift: TShiftState; X, Y: Integer);
-    procedure SetStationTypeMenuItemClick(Sender: TObject);
     procedure ReloadPictureMenuItemClick(Sender: TObject);
-    procedure AddBioSignalsMenuItemClick(Sender: TObject);
-    procedure SetAsActiveMenuItemClick(Sender: TObject);
     procedure SlotsLabelClick(Sender: TObject);
-    procedure PristineReserveMenuItemClick(Sender: TObject);
     procedure ClearFilterButtonClick(Sender: TObject);
     procedure BodiesCheckClick(Sender: TObject);
     procedure EconomiesCheckClick(Sender: TObject);
-    procedure FiltersCheckClick(Sender: TObject);
     procedure FilterEditChange(Sender: TObject);
     procedure Label12Click(Sender: TObject);
-    procedure Label13Click(Sender: TObject);
     procedure ShowUpLinksCheckClick(Sender: TObject);
     procedure Label14Click(Sender: TObject);
-    procedure MarketHistoryMenuItemClick(Sender: TObject);
-    procedure GroupAddRemoveMenuItemClick(Sender: TObject);
     procedure SystemNameLabelClick(Sender: TObject);
     procedure MiliLinksLabel1DblClick(Sender: TObject);
     procedure ListViewCompare(Sender: TObject; Item1, Item2: TListItem;
@@ -230,8 +190,6 @@ type
     procedure IgnoredLabelClick(Sender: TObject);
     procedure IgnoredCheckClick(Sender: TObject);
     procedure FactionsLabelDblClick(Sender: TObject);
-    procedure BodyCommentMenuItemClick(Sender: TObject);
-    procedure SetPrimaryLocationMenuItemClick(Sender: TObject);
     procedure SolverMenuItemClick(Sender: TObject);
     procedure ConstructionTypesMenuItemClick(Sender: TObject);
     procedure AddLabelsMenuItemClick(Sender: TObject);
@@ -245,6 +203,13 @@ type
     procedure Label20Click(Sender: TObject);
     procedure Label22Click(Sender: TObject);
     procedure FormShow(Sender: TObject);
+    procedure MapPaintBoxClick(Sender: TObject);
+    procedure MapPaintBoxDblClick(Sender: TObject);
+    procedure ToggleViewButtonClick(Sender: TObject);
+    procedure ListViewSelectItem(Sender: TObject; Item: TListItem;
+      Selected: Boolean);
+    procedure WealthLabelDblClick(Sender: TObject);
+    procedure StatsCheckClick(Sender: TObject);
   private
     { Private declarations }
     FCP2,FCP3: Integer;
@@ -258,12 +223,16 @@ type
     FSortColumn: Integer;
     FSortAscending: Boolean;
     FShowEconomies: Boolean;
+    FShowStats: Boolean;
     FHoldUpdate: Boolean;
     FBodyLabelNr: Integer;
     FLabelMode: Boolean;
     FMouseScroll: Boolean;
     FBodyLabels: TList;
     FSelBodyLabel: TLabel;
+    FSystemMapDonor: TSystemMapForm;
+    FSysActions: TSysActions;
+    FShowPicture: Boolean;
     procedure TryPasteImage;
     procedure SavePicture;
     procedure SaveData;
@@ -271,10 +240,6 @@ type
     procedure SaveSelection;
     procedure RestoreSelection;
     function TryOpenMarket: Boolean;
-    procedure ResolveConstructions(orgcl: TList);
-    procedure GetSystemLinks(cl: TList; var weakLinks: array of TEconomyArray;
-      var totWeakLinks: TEconomyArray);
-    procedure ResolveBodyLinks(b: TSystemBody; var surfLinks,orbLinks,bwLinks: TEconomyArray);
     procedure ResetFilters;
     function SelectedMarket: TMarket;
     procedure AddPictureLabels;
@@ -283,6 +248,10 @@ type
     procedure AddBodyLabel(x,y: Integer; bodyNr: Integer);
     procedure SelectNearestBody;
     procedure UnselectBodyLabel;
+    procedure UpdateSystemMap;
+    procedure SetViewMode;
+    procedure SystemMapChange(Sender: TObject);
+    procedure SystemModified(Sender: TObject);
   public
     { Public declarations }
     procedure BeginFilterChange;
@@ -310,7 +279,7 @@ procedure TSystemInfoForm.BeginFilterChange;
 begin
   FHoldUpdate := True;
 
-  //this is only needed because changing checkboxes immediately trigger their Clicked event
+  //this is only needed because clicking checkboxes immediately triggers their Clicked event
   //not the case with edits
 end;
 
@@ -446,24 +415,6 @@ begin
   UpdateView(false);
 end;
 
-procedure TSystemInfoForm.BodyCommentMenuItemClick(Sender: TObject);
-var s: string;
-begin
-  if ListView.Selected = nil then Exit;
-  if TObject(ListView.Selected.Data) is TSystemBody then
-    with TSystemBody(ListView.Selected.Data) do
-    begin
-      s := Vcl.Dialogs.InputBox('Body', 'Comment', Comment);
-      if s <> Comment then
-      begin
-        FeaturesModified := True;
-        Comment := s;
-        FCurrentSystem.Save;
-        self.UpdateView;
-      end;
-    end;
-end;
-
 procedure TSystemInfoForm.CommentEditChange(Sender: TObject);
 begin
   FDataChanged := True;
@@ -499,37 +450,15 @@ begin
   Clipboard.SetTextBuf(PChar(s));
 end;
 
-procedure TSystemInfoForm.DeleteConstructionMenuItemClick(Sender: TObject);
-var cd: TConstructionDepot;
-begin
-  if ListView.Selected = nil then Exit;
-  if TObject(ListView.Selected.Data) is TConstructionDepot then
-  begin
-    cd := TConstructionDepot(ListView.Selected.Data);
-    if cd.Simulated then Exit;  //should not happen - these are not listed
-    if cd.LastUpdate <> '' then Exit; //journal-based construction
-    
-    if Vcl.Dialogs.MessageDlg('Delete this construction?',
-       mtConfirmation, [mbYes, mbNo], 0, mbNo) = mrNo then Exit;
-    if StationInfoForm.CurrentStation = cd then StationInfoForm.Close;
-    if FCurrentSystem.PrimaryPortId = cd.MarketID then FCurrentSystem.PrimaryPortId := '';
-    DataSrc.RemoveConstruction(cd);
-    FCurrentSystem.Save;
-    if SolverForm.Visible then
-      if SolverForm.CurrentSystem = FCurrentSystem then
-        SolverForm.SetSystem(FCurrentSystem,FCP2,FCP3);
-  end;
-end;
-
 procedure TSystemInfoForm.EconomiesCheckClick(Sender: TObject);
 var margin: Integer;
 begin
   FShowEconomies := not FShowEconomies;
-  margin := SecLabel.Top + 4;
-  if FShowEconomies then
-    InfoPanel2.Height := MiliLinksLabel1.Top + MiliLinksLabel1.Height + margin
-  else
-    InfoPanel2.Height := SecLabel.Top + SecLabel.Height + margin;
+//  margin := SecLabel.Top + 4;
+//  if FShowEconomies then
+//    InfoPanel2.Height := MiliLinksLabel1.Top + MiliLinksLabel1.Height + margin
+//  else
+//    InfoPanel2.Height := MiliLinksLabel1.Top - 4;
   UpdateView;
 end;
 
@@ -571,226 +500,6 @@ begin
   SavePicture;
   if ColoniesForm.Visible then
     ColoniesForm.UpdateItems;
-end;
-
-procedure TSystemInfoForm.QuickAddStationMenuItemClick(Sender: TObject);
-var cd: TConstructionDepot;
-    b: TSystemBody;
-    UUID: TGUID;
-begin
-  if ListView.Selected = nil then Exit;
-  if TObject(ListView.Selected.Data) is TSystemBody then
-  begin
-    cd := TConstructionDepot.Create;
-    cd.StarSystem := FCurrentSystem.StarSystem;
-    cd.Body := TSystemBody(ListView.Selected.Data).BodyName;
-    cd.ConstructionType := DataSrc.ConstructionTypes[TMenuItem(Sender).Tag];
-
-    if QuickAddAsFinishedMenuItem.Checked then cd.ConstrStatus := csFinished;
-    if QuickAddAsPlannedMenuItem.Checked then cd.ConstrStatus := csPlanned;
- 
-    cd.Modified := True;
-
-    CreateGUID(UUID);
-    cd.MarketId := GUIDToString(UUID);
-    DataSrc.Constructions.AddObject(cd.MarketID,cd);
-    if FCurrentSystem.PrimaryPortId = '' then
-      if cd.GetConstrType.IsPort then
-        FCurrentSystem.PrimaryPortId := cd.MarketId;
-    FCurrentSystem.Save;
-    UpdateView;
-  end;
-end;
-
-procedure TSystemInfoForm.SetAsActiveMenuItemClick(Sender: TObject);
-var m: TMarket;
-begin
-  if ListView.Selected = nil then Exit;
-
-  if  TObject(ListView.Selected.Data) is TConstructionDepot then
-    with TConstructionDepot(ListView.Selected.Data) do
-      if not Finished then
-      begin
-        SplashForm.ShowInfo('Switching construction depot...',1000);
-        EDCDForm.SetDepot(MarketId,false);
-      end;
-
-  m := nil;
-  if TObject(ListView.Selected.Data) is TMarket then
-    m := TMarket(ListView.Selected.Data);
-  if TObject(ListView.Selected.Data) is TConstructionDepot then
-  begin
-    m := DataSrc.MarketFromID(TConstructionDepot(ListView.Selected.Data).LinkedMarketID);
-  end;
-  if m <> nil then
-    begin
-      SplashForm.ShowInfo('Switching market...',1000);
-      EDCDForm.SetSecondaryMarket(m.MarketId);
-    end;
-
-end;
-
-procedure TSystemInfoForm.SetPrimaryLocationMenuItemClick(Sender: TObject);
-var i: Integer;
-    b,b2: TSystemBody;
-begin
-  if ListView.Selected = nil then Exit;
-  if TObject(ListView.Selected.Data) is TSystemBody then
-  begin
-    b := TSystemBody(ListView.Selected.Data);
-    b.FeaturesModified := True;
-    b.PrimaryLoc := not b.PrimaryLoc;
-    if b.PrimaryLoc then
-    for i := 0 to FCurrentSystem.Bodies.Count - 1 do
-    begin
-      b2 := TSystemBody(FCurrentSystem.Bodies.Objects[i]);
-      if (b <> b2) and b2.PrimaryLoc then
-        b2.PrimaryLoc := False;
-    end;
-    FCurrentSystem.Save;
-    self.UpdateView;
-  end;
-end;
-
-procedure TSystemInfoForm.SetStationTypeMenuItemClick(Sender: TObject);
-var cd: TConstructionDepot;
-begin
-  if ListView.Selected = nil then Exit;
-  if TObject(ListView.Selected.Data) is TConstructionDepot then
-  begin
-    cd := TConstructionDepot(ListView.Selected.Data);
-    cd.ConstructionType := DataSrc.ConstructionTypes[TMenuItem(Sender).Tag];
-    cd.Modified := True;
-    cd.AutoMatch := False;
-    FCurrentSystem.Save;
-    UpdateView;
-  end;
-end;
-
-procedure TSystemInfoForm.PopupMenu2Popup(Sender: TObject);
-var mf,cdf,bf,orphanf: Boolean;
-    sl: TStringList;
-    i,d,matchHaul: Integer;
-    mitem: TMenuItem;
-    ct: TConstructionType;
-    matchOrbital: Boolean;
-    torb,tsur,s: string;
-
-  procedure buildSubMenu(loc: string; subMenu: TMenuItem);
-  var t: string;
-      i: Integer;
-      mitem: TMenuItem;
-  begin
-    t := '';
-    mitem := TMenuItem.Create(subMenu);
-    mitem.Caption := '                     TIER 1';
-    mitem.Enabled := False;
-    subMenu.Add(mitem);
-    for i := 0 to sl.Count - 1 do
-    begin
-      if TConstructionType(sl.Objects[i]).Location = loc then
-      begin
-        if (t <> '') and (t <> TConstructionType(sl.Objects[i]).Tier) then
-        begin
-          mitem := TMenuItem.Create(subMenu);
-          mitem.Caption := '-';
-          subMenu.Add(mitem);
-          mitem := TMenuItem.Create(subMenu);
-          mitem.Caption := '                     TIER ' + TConstructionType(sl.Objects[i]).Tier;
-          mitem.Enabled := False;
-          subMenu.Add(mitem);
-        end;
-        mitem := TMenuItem.Create(subMenu);
-        mitem.Caption := sl[i];
-        mitem.Tag := DataSrc.ConstructionTypes.IndexOfObject(sl.Objects[i]);
-        mitem.OnClick := QuickAddStationMenuItemClick;
-        subMenu.Add(mitem);
-        t := TConstructionType(sl.Objects[i]).Tier;
-      end;
-    end;
-  end;
-begin
-  mf := False;
-  cdf := False;
-  bf := False;
-  if ListView.Selected <> nil then
-  begin
-    orphanf := TObject(ListView.Selected.Data) is TMarket;
-    mf := SelectedMarket <> nil;
-    cdf := TObject(ListView.Selected.Data) is TConstructionDepot;
-    bf := TObject(ListView.Selected.Data) is TSystemBody;
-  end;
-  AddConstructionMenuItem.Enabled := bf or orphanf;
-  AddSignalsSubMenu.Enabled := bf;
-  ResourceReserveSubMenu.Enabled := bf;
-  QuickAddOrbitalSubMenu.Enabled := bf;
-  QuickAddSurfaceSubMenu.Enabled := bf;
-  SetTypeSubMenu.Enabled := cdf;
-  DeleteConstructionMenuItem.Enabled := cdf;
-  SetAsActiveMenuItem.Enabled := mf or cdf;
-  GroupAddRemoveMenuItem.Enabled := cdf;
-  MarketInfoMenuItem.Enabled := mf;
-  MarketHistoryMenuItem.Enabled := mf;
-  //SolverMenuItem.Visible := Opts.Flags['DevMode'];
-
-  BodyCommentMenuItem.Visible := bf;
-  SetPrimaryLocationMenuItem.Visible := bf;
-
-  sl := TStringList.Create;
-  DataSrc.ConstructionTypes.PopulateList(sl);
-  for i := 0 to sl.Count - 1 do
-    sl[i] := TConstructionType(sl.Objects[i]).Tier.PadLeft(3,' ') +
-      //IntToStr(TConstructionType(sl.Objects[i]).EstCargo).PadLeft(9,'0') +
-      sl[i];
-  sl.Sort;
-  for i := 0 to sl.Count - 1 do
-    sl[i] := Copy(sl[i],4,200);
-
-  if QuickAddOrbitalSubMenu.Count = 0 then
-  begin
-    buildSubMenu('Orbital',QuickAddOrbitalSubMenu);
-    buildSubMenu('Surface',QuickAddSurfaceSubMenu);
-  end;
-
-  SetTypeSubMenu.Clear;
-  if cdf then
-  with TConstructionDepot(ListView.Selected.Data) do
-  begin
-    matchHaul := ActualHaul;
-    if matchHaul = 0 then
-    begin
-      ct := GetConstrType;
-      if ct <> nil then matchHaul := ct.EstCargo;
-    end;
-    if matchHaul > 0 then
-    begin
-      for i := 0 to sl.Count - 1 do
-      begin
-        ct := TConstructionType(sl.Objects[i]);
-        if (IsOrbital = ct.IsOrbital) and (ct.EstCargo > 0) then
-        begin
-          d := Abs(100 * (matchHaul - ct.EstCargo) div ct.EstCargo);
-          if (d <= 5) or (IsPrimary and (d <= 35)) then  //max. 5% dev., or 35% for primaryport
-          begin
-            mitem := TMenuItem.Create(SetTypeSubMenu);
-            mitem.Caption := ct.StationType_full;
-            mitem.Tag := DataSrc.ConstructionTypes.IndexOfObject(sl.Objects[i]);
-            mitem.OnClick := SetStationTypeMenuItemClick;
-            mitem.Enabled := ct.Id <> ConstructionType;
-            mitem.Checked := ct.Id = ConstructionType;
-            SetTypeSubMenu.Add(mitem);
-          end;
-        end;
-      end;
-    end;
-
-    mitem := TMenuItem.Create(SetTypeSubMenu);
-    mitem.Caption := 'Other...';
-    mitem.OnClick := ListViewDblClick;
-    SetTypeSubMenu.Add(mitem);
-  end;
-//  MarketInfoMenuItem.Enabled := mf;
-  sl.Free;
 end;
 
 procedure TSystemInfoForm.PopupMenu3Popup(Sender: TObject);
@@ -862,30 +571,6 @@ begin
   AddLabelsMenuItem.Checked := FLabelMode;
   UndoBodyLabelMenuItem.Enabled := FLabelMode;
 //  ClearAllLabelsMenuItem.Enabled := FLabelMode;
-end;
-
-procedure TSystemInfoForm.PristineReserveMenuItemClick(Sender: TObject);
-begin
-  if ListView.Selected = nil then Exit;
-  if TObject(ListView.Selected.Data) is TSystemBody then
-    with TSystemBody(ListView.Selected.Data) do
-    begin
-      FeaturesModified := True;
-      case TMenuItem(Sender).Tag of
-        0: ReserveLevel := 'Pristine';
-        1: ReserveLevel := 'Major';
-        2: ReserveLevel := 'Low';
-        3: ReserveLevel := 'Depleted';
-        4: ReserveLevel := 'Common';
-        -1:
-          begin
-            ReserveLevel := ''; //default
-          end;
-      end;
-      FCurrentSystem.ResetEconomies;
-      FCurrentSystem.Save;
-    end;
-  UpdateView;
 end;
 
 procedure TSystemInfoForm.TryPasteImage;
@@ -1008,12 +693,6 @@ begin
   UpdateView(false);
 end;
 
-procedure TSystemInfoForm.FiltersCheckClick(Sender: TObject);
-begin
-  FiltersPanel.Visible := not FiltersPanel.Visible;
-  UpdateView;
-end;
-
 procedure TSystemInfoForm.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
   if self <> SystemInfoForm then
@@ -1031,7 +710,7 @@ procedure TSystemInfoForm.FormCreate(Sender: TObject);
 begin
   Panel1.Color := clBlack;
   FStartPos.X := -1;
-  InfoPanel2.Height := 48;
+//  InfoPanel2.Height := 48;
   DataSrc.AddListener(self);
   ApplySettings;
 
@@ -1045,22 +724,37 @@ begin
 
   FBodyLabels := TList.Create;
 
+
+  FSysActions := TSysActions.Create(self);
+  FSysActions.OnSystemModified := SystemModified;
+  ListView.PopupMenu := FSysActions.PopupMenu2;
+  FSysActions.CopyAllMenuItem.Enabled := True;
+  FSysActions.CopyAllMenuItem.OnClick := CopyAllMenuItemClick;
+
+  FSystemMapDonor := TSystemMapForm.Create(self); //this could also be made into TFrame...
+  FSystemMapDonor.OnLayoutChanged := SystemMapChange;
+  FSystemMapDonor.PaintBox.Align := alNone;
+  FSystemMapDonor.MoveControls(MapPanel);
+  FSystemMapDonor.MenuPanel.BringToFront;
+  FSystemMapDonor.PaintBox.OnClick := MapPaintBoxClick;
+  FSystemMapDonor.PaintBox.OnDblClick := MapPaintBoxDblClick;
+
+  MapScrollBox.Height := Height div 2;
+  ScrollBox.Height := Height div 2;
+
+  SetViewMode;
 end;
 
 
 procedure TSystemInfoForm.FormShow(Sender: TObject);
 begin
+  ReApplyWindowStyles(self);
   ApplyWindowOpts(self,'System',true);
 end;
 
 procedure TSystemInfoForm.Label12Click(Sender: TObject);
 begin
   EconomiesCheck.Checked := not EconomiesCheck.Checked;
-end;
-
-procedure TSystemInfoForm.Label13Click(Sender: TObject);
-begin
-  FiltersCheck.Checked := not FiltersCheck.Checked;
 end;
 
 procedure TSystemInfoForm.Label14Click(Sender: TObject);
@@ -1111,7 +805,7 @@ var data: TObject;
 begin
   if ListView.Selected = nil then Exit;
   if not StationInfoForm.Visible then Exit;
-  
+
   data := TObject(ListView.Selected.Data);
   if data is TConstructionDepot then
   begin
@@ -1288,6 +982,42 @@ begin
   end;
 end;
 
+procedure TSystemInfoForm.ListViewSelectItem(Sender: TObject; Item: TListItem;
+  Selected: Boolean);
+begin
+  if Selected then
+    FSysActions.SelectedObj := TObject(Item.Data)
+  else
+    FSysActions.SelectedObj := nil;
+end;
+
+procedure TSystemInfoForm.SetViewMode;
+begin
+  if FShowPicture then
+  begin
+    ScrollBox.Visible := True;
+    MapScrollBox.Visible := False;
+    Splitter1.Top := ScrollBox.Top + 1;
+//    InfoPanel2.Top := Splitter1.Top + 1;
+  end else begin
+    MapScrollBox.Visible := True;
+    ScrollBox.Visible := False;
+    Splitter1.Top := MapScrollBox.Top + 1;
+//    InfoPanel2.Top := Splitter1.Top + 1;
+  end;
+end;
+
+procedure TSystemInfoForm.ToggleViewButtonClick(Sender: TObject);
+begin
+  FShowPicture := not FShowPicture;
+  if FShowPicture then
+    ToggleViewButton.Caption := 'Map >'
+  else
+    ToggleViewButton.Caption := 'Picture >';
+  SetViewMode;
+  //changing Visible modifies z-order, so manipulate Top property to force z-order for alTop aligned controls
+end;
+
 function TSystemInfoForm.TryOpenMarket: Boolean;
 var m: TMarket;
 begin
@@ -1312,13 +1042,6 @@ begin
     Result := DataSrc.MarketFromID(TConstructionDepot(ListView.Selected.Data).LinkedMarketID);
 end;
 
-procedure TSystemInfoForm.GroupAddRemoveMenuItemClick(Sender: TObject);
-begin
-  if ListView.Selected = nil then Exit;
-  if TObject(ListView.Selected.Data) is TConstructionDepot then
-    EDCDForm.AddDepotToGroup(TConstructionDepot(ListView.Selected.Data));
-end;
-
 procedure TSystemInfoForm.HideSlotEditLabelClick(Sender: TObject);
 begin
   BodySlotsPanel.Width := Label16.Left;
@@ -1340,18 +1063,45 @@ begin
   IgnoredCheck.Checked := not IgnoredCheck.Checked;
 end;
 
-procedure TSystemInfoForm.MarketHistoryMenuItemClick(Sender: TObject);
-var m: TMarket;
+procedure TSystemInfoForm.MapPaintBoxClick(Sender: TObject);
 begin
-  m := SelectedMarket;
-  if m <> nil then
-    MarketsForm.ShowMarketHistory(m);
+  if FSystemMapDonor <> nil then
+  begin
+    FSelectedObj := FSystemMapDonor.SelectedObj;
+    RestoreSelection;
+  end;
 end;
 
-procedure TSystemInfoForm.MarketInfoMenuItemClick(Sender: TObject);
-var m: TMarket;
+procedure TSystemInfoForm.SystemModified(Sender: TObject);
 begin
-  TryOpenMarket;
+  UpdateView;
+end;
+
+procedure TSystemInfoForm.MapPaintBoxDblClick(Sender: TObject);
+var obj: TObject;
+begin
+  if FSystemMapDonor = nil then Exit;
+  obj := FSystemMapDonor.SelectedObj;
+  if obj = nil then Exit;
+  if obj is TConstructionDepot then
+  begin
+    if TConstructionDepot(obj).Simulated then Exit;
+    StationInfoForm.SetStation(TBaseMarket(obj));
+    StationInfoForm.RestoreAndShow;
+  end;
+
+  if obj is TSystemBody then
+  begin
+    BodyInfoForm.SetBody(TSystemBody(obj));
+    BodyInfoForm.RestoreAndShow;
+  end;
+
+  if obj is TConstrSlot then
+  begin
+    StationInfoForm.NewConstruction(FCurrentSystem,TConstrSlot(obj).Body.BodyName);
+    StationInfoForm.Show;
+  end;
+
 end;
 
 procedure TSystemInfoForm.MiliLinksLabel1DblClick(Sender: TObject);
@@ -1359,7 +1109,6 @@ begin
   ResetFilters;
   BeginFilterChange;
   try
-    FiltersCheck.Checked := True;
     EconomiesCheck.Checked := True;
     FilterEdit.Text := '🔗' + LeftStr(TLabel(Sender).Caption,4);
   finally
@@ -1391,9 +1140,27 @@ begin
     end;
 end;
 
+procedure TSystemInfoForm.UpdateSystemMap;
+begin
+  if FSystemMapDonor <> nil then
+    FSystemMapDonor.UpdateMap;
+end;
+
+procedure TSystemInfoForm.SystemMapChange(Sender: TObject);
+begin
+  if FSystemMapDonor <> nil then
+  begin
+    MapPanel.Width := FSystemMapDonor.PaintBox.Width;
+    MapPanel.Height := FSystemMapDonor.PaintBox.Height;
+  end;
+end;
+
+
+
 procedure TSystemInfoForm.SetSystem(s: TStarSystem; const selObj: TObject = nil;
   const stationsOnly: Boolean = false);
 var png: TPngImage;
+    i: Integer;
 begin
   if Visible and (FCurrentSystem <> nil) then
     SystemSaveQuery;
@@ -1408,6 +1175,9 @@ begin
   NoLabelsLabel.Visible := False;
   Scrollbox.HorzScrollBar.Position := 0;
   Scrollbox.VertScrollBar.Position := 0;
+  MapScrollbox.HorzScrollBar.Position := 0;
+  MapScrollbox.VertScrollBar.Position := 0;
+
   ListView.Scroll(0,0);
   FSelectedObj := nil;
 
@@ -1443,13 +1213,16 @@ begin
   begin
     BeginFilterChange;
     try
-      FiltersCheck.Checked := True;
       BodiesCheck.Checked := False;
     finally
       EndFilterChange;
     end;
   end;
 
+  if FSystemMapDonor <> nil then
+    FSystemMapDonor.SetSystem(FCurrentSystem);
+
+  FSysActions.SetSystem(FCurrentSystem);
 
   UpdateView;
   if selObj <> nil then
@@ -1518,14 +1291,20 @@ begin
   if GetKeyState(VK_SHIFT) < 0 then
   begin
     sf := TSolverForm.Create(Application);
-    sf.SetSystem(FCurrentSystem,FCP2,FCP3,true);
+    sf.SetSystem(FCurrentSystem,true);
     sf.Show;
     Exit;
   end;
 
   if not SolverForm.Visible or (SolverForm.CurrentSystem <> FCurrentSystem) then
-    SolverForm.SetSystem(FCurrentSystem,FCP2,FCP3,true);
+    SolverForm.SetSystem(FCurrentSystem,true);
   SolverForm.Show;
+end;
+
+procedure TSystemInfoForm.StatsCheckClick(Sender: TObject);
+begin
+  FShowStats := not FShowStats;
+  UpdateView;
 end;
 
 procedure TSystemInfoForm.BodyLabelClick(Sender: TObject);
@@ -1702,7 +1481,7 @@ begin
     end;
   end;
   if lbl = nil then Exit;
-  
+
 
   b := FCurrentSystem.BodyByName(lbl.Hint);
   if b <> nil then
@@ -1791,7 +1570,7 @@ end;
 procedure TSystemInfoForm.SysImageDblClick(Sender: TObject);
 begin
   if FLabelMode then Exit;
-  
+
   SystemPictForm.SetSystem(FCurrentSystem.StarSystem);
   SystemPictForm.Show;
 end;
@@ -1811,7 +1590,7 @@ begin
   if (ssLeft in Shift) and (FStartPos.X <> -1) then
   begin
     pt := Mouse.CursorPos;
-    if (Abs(pt.X-FStartPos.X) > 5) or (Abs(pt.X-FStartPos.Y) > 5) then
+    if (Abs(pt.X-FStartPos.X) > 5) or (Abs(pt.Y-FStartPos.Y) > 5) then
     begin
       Scrollbox.HorzScrollBar.Position := FScrollPos.X - (pt.X - FStartPos.X);
       Scrollbox.VertScrollBar.Position := FScrollPos.Y - (pt.Y - FStartPos.Y);
@@ -1840,259 +1619,27 @@ begin
   SplashForm.ShowInfo('System name copied...',1000);
 end;
 
-function CompareConstr(Item1, Item2: Pointer): Integer;
-var s1,s2: string;
-begin
-  Result := 0;
-  try
-    s1 := Ord(TBaseMarket(Item1).IsOrbital).ToString + TBaseMarket(Item1).LastUpdate;
-    s2 := Ord(TBaseMarket(Item2).IsOrbital).ToString + TBaseMarket(Item2).LastUpdate;
-    Result := CompareText(s1,s2);
-  except
-  end;
-end;
-
-function CompareConstr2(Item1, Item2: Pointer): Integer;
-var idx1,idx2: Integer;
-begin
-  Result := 0;
-  try
-    idx1 := 0;
-    if not TConstructionDepot(Item1).Finished then idx1 := 1;
-    if TConstructionDepot(Item1).Planned then idx1 := 2;
-    if TConstructionDepot(Item1).Tentative then idx1 := 3;
-    idx2 := 0;
-    if not TConstructionDepot(Item2).Finished then idx2 := 1;
-    if TConstructionDepot(Item2).Planned then idx2 := 2;
-    if TConstructionDepot(Item2).Tentative then idx2 := 3;
-    Result := CompareValue(idx1,idx2);
-  except
-  end;
-end;
-
-//assign construction to bodies and find link hubs (ports that accept strong links)
-procedure TSystemInfoForm.ResolveConstructions(orgcl: TList);
-var i,i2: Integer;
-    b,pb: TSystemBody;
-    surfFirstSeq,orbFirstSeq: string;
-    cd: TConstructionDepot;
-    ct: TConstructionType;
-    s: string;
-    remcl: TList;
-begin
-  if FCurrentSystem.Bodies.Count = 0 then Exit;
-
-  remcl := TList.Create;
-  remcl.Assign(orgcl);
-
-  for i := 0 to remcl.Count - 1 do
-    with TConstructionDepot(remcl[i]) do
-    begin
-      LinkHub := False;
-      IsOrphan := False;
-    end;
-
-  for i := 0 to FCurrentSystem.Bodies.Count - 1 do
-  begin
-    b := TSystemBody(FCurrentSystem.Bodies.Objects[i]);
-    if b.Constructions = nil then
-      b.Constructions := TList.Create
-    else
-      b.Constructions.Clear;
-    b.SurfLinkHub := nil;
-    b.OrbLinkHub := nil;
-  end;
-
-  for i := 0 to FCurrentSystem.Bodies.Count - 1 do
-  begin
-    b := TSystemBody(FCurrentSystem.Bodies.Objects[i]);
-    pb := nil; //add constructions to main body c.list as well if rings present
-    if b.IsRing then
-      pb := b.ParentBody;
-    for i2 := remcl.Count - 1 downto 0 do
-      if TConstructionDepot(remcl[i2]).Body = b.BodyName then
-      begin
-        b.Constructions.Add(remcl[i2]);
-        if pb <> nil then
-          pb.Constructions.Add(remcl[i2]);
-        remcl.Delete(i2);
-      end;
-  end;
-
-  //orphans go to main star
-  for i := 0 to remcl.Count - 1 do
-  begin
-    TConstructionDepot(remcl[i]).IsOrphan := True;
-    TSystemBody(FCurrentSystem.Bodies.Objects[0]).Constructions.Add(remcl[i]);
-  end;
-
-
-  for i := 0 to FCurrentSystem.Bodies.Count - 1 do
-  begin
-    b := TSystemBody(FCurrentSystem.Bodies.Objects[i]);
-    if b.IsRing then continue;
-
-    b.Constructions.Sort(@CompareConstr);
-
-    surfFirstSeq := ''; //build sequence tag
-    orbFirstSeq := '';
-
-    //find body surface and orbital hub for links
-    for i2 := 0 to b.Constructions.Count - 1 do
-    begin
-      cd := TConstructionDepot(b.Constructions[i2]);
-      ct := cd.GetConstrType;
-      if ct <> nil then
-      begin
-        if ct.IsPort then
-        begin
-          s := IntToStr(9 - StrToIntDef(ct.Tier,0)); //higher tier ports go first
-          s := s + IntToStr(cd.BuildOrder).PadLeft(6,'0'); //earlier builds go first
-          s := s + cd.FirstUpdate;
-          if ct.Location = 'Orbital' then
-            if (orbFirstSeq = '') or (s < orbFirstSeq) then
-            begin
-              orbFirstSeq := s;
-              b.OrbLinkHub := cd;
-            end;
-
-          if ct.Location = 'Surface' then
-            if (surfFirstSeq = '') or (s < surfFirstSeq) then
-            begin
-              surfFirstSeq := s;
-              b.SurfLinkHub := cd;
-            end;
-        end;
-
-      end;
-    end;
-    if b.OrbLinkHub <> nil then b.OrbLinkHub.LinkHub := True;
-    if b.SurfLinkHub <> nil then b.SurfLinkHub.LinkHub := True;
-  end;
-  remcl.Free;
-end;
-
-
-procedure TSystemInfoForm.GetSystemLinks(cl: TList; var weakLinks: array of TEconomyArray;
-  var totWeakLinks: TEconomyArray);
-var i,bi,idx: Integer;
-    cd: TConstructionDepot;
-    ct: TConstructionType;
-    s: string;
-    ei: TEconomy;
-    wLink: TEconomyArray;
-    b: TSystemBody;
-begin
-  for i := 0 to cl.Count - 1 do
-  begin
-    cd := TConstructionDepot(cl[i]);
-    //ports that accept links (link hubs) do not generate weak links
-    //ports that are only linking to other ports work like facilities and generate weak links
-    //however, colony ports that are only linking to other ports
-    //also generate weak links from planetary influence (sick!)
-    if cd.LinkHub then continue;
-    ct := cd.GetConstrType;
-    if ct <> nil then
-    begin
-      idx := 0;
-      if not cd.Finished then idx := 1;
-      if cd.Planned then idx := 2;
-      b := FCurrentSystem.BodyByName(cd.Body);
-      wLink := DataSrc.EconomySets.GetWeakLinkEconomies(cd,b);
-      AddEconomies(weakLinks[idx],wLink);
-      AddEconomies(totWeakLinks,wLink);
-    end;
-  end;
-end;
-
-procedure TSystemInfoForm.ResolveBodyLinks(b: TSystemBody; var surfLinks,orbLinks,bwLinks: TEconomyArray);
-var i: Integer;
-    cd: TConstructionDepot;
-    ct: TConstructionType;
-    s: string;
-    ei: TEconomy;
-    cLink,wLink: TEconomyArray;
-begin
-  ClearEconomies(surfLinks);
-  ClearEconomies(orbLinks);
-  ClearEconomies(bwLinks);
-
-  //sum up body stations weak links, to deduct them from system weak links
-  for i := 0 to b.Constructions.Count - 1 do
-  begin
-    cd := TConstructionDepot(b.Constructions[i]);
-    if cd.LinkHub then continue;
-    ct := cd.GetConstrType;
-    if ct <> nil then
-      AddEconomies(bwLinks,DataSrc.EconomySets.GetWeakLinkEconomies(cd,b));
-  end;
-
-  //find strong links for surface and orbital link hub
-  for i := 0 to b.Constructions.Count - 1 do
-    if b.Constructions[i] <> b.OrbLinkHub then
-    begin
-      cd := TConstructionDepot(b.Constructions[i]);
-      ct := cd.GetConstrType;
-      if ct <> nil then
-      begin
-        if ct.Economy = 'Colony' then
-          cLink := DataSrc.EconomySets.GetUpLinkEconomies(cd,b)
-        else
-          cLink := DataSrc.EconomySets.GetLinkEconomies(cd,b);
-
-        for ei := Low(TEconomy) to High(TEconomy) do
-        begin
-          orbLinks[ei] := orbLinks[ei] + cLink[ei];
-
-          if b.Constructions[i] <> b.SurfLinkHub then
-            //this is tricky, orbital installations influence surface port
-            //only if there is no orbital port
-            if not ct.IsOrbital or (b.OrbLinkHub = nil) then
-              surfLinks[ei] := surfLinks[ei] + cLink[ei];
-        end;
-      end;
-    end;
-
-end;
-
 procedure TSystemInfoForm.UpdateView(const keepSel: Boolean = true);
-var  i,i2,idx,cp2idx,cp3idx,curCol: Integer;
+var  i,i2: Integer;
      s,s2,comment: string;
-     sl,t23sl,row: TStringList;
+     row: TStringList;
      cl: TList;
      b: TSystemBody;
      bm: TBaseMarket;
-     cd,cd2: TConstructionDepot;
+     cd: TConstructionDepot;
      m: TMarket;
      ct: TConstructionType;
-     t2penalty,t3penalty: Integer;
      colMaxLen: array [0..100] of Integer;
      colMaxTxt: array [0..100] of string;
      filters,altstatsf: Boolean;
      fs: string;
      fsarr: TStringDynArray;
 
-     score: array [0..2] of Integer;
-     seclev: array [0..2] of Double;
-     devlev: array [0..2] of Double;
-     techlev: array [0..2] of Double;
-     wealthlev: array [0..2] of Double;
-     livlev: array [0..2] of Double;
-     cp2: array [0..2] of Integer;
-     cp3: array [0..2] of Integer;
-     techBonus: Integer;
-     weakLinks: array [0..3] of TEconomyArray;
-     totWeakLinks: TEconomyArray;
-     orbSlotsTaken: array [0..2] of Integer;
-     surfSlotsTaken: array [0..2] of Integer;
      orbFree,surfFree: Integer;
-     cEconomies,orbLinks,surfLinks,wLinks,bwLinks: TEconomyArray;
      curEco,calcEco: string;
      ei: TEconomy;
      eb: TSystemBody;
-
      orbSlots,surfSlots: Integer;
-     smods: array [0..4] of Double;
 
   procedure addRow(data: TObject);
   var i,ln,idx: Integer;
@@ -2136,48 +1683,39 @@ var  i,i2,idx,cp2idx,cp3idx,curCol: Integer;
       row.Add(s);
   end;
 
-   procedure dispStat(lev: array of Integer; lab: TLabel);
+   procedure dispStat(v0, v1, v2: Integer; lab: TLabel);
    var s: string;
    begin
-     s := IntToStr(lev[0]);
-     if (lev[1] <> 0) or (lev[2] <> 0) then
+     s := IntToStr(v0);
+     if (v1 <> 0) or (v2 <> 0) then
      begin
-       s := s + Chr(13) + '(';
-{
-       if lev[2] <> 0 then
-         s := s + '' + IntToStr(lev[0]+lev[1]+lev[2])
-       else
-         s := s + '' + IntToStr(lev[0]+lev[1]);
-}
-
-       if lev[1] <> 0 then
+       s := s + '  ' + '(';
+       if v1 <> 0 then
        begin
-         s := s + '' + IntToStr(lev[0]+lev[1]); //🚧
-         if lev[2] <> 0 then s := s + '/';
+         s := s + '' + IntToStr(v0+v1); //🚧
+         if v2 <> 0 then s := s + '/';
        end;
-       if lev[2] <> 0 then
-         s := s + '' + IntToStr(lev[0]+lev[1]+lev[2]); //✏
-
-
+       if v2 <> 0 then
+         s := s + '' + IntToStr(v0+v1+v2); //✏
        s := s + ')';
      end;
      lab.Caption := s;
    end;
 
-   procedure dispStat2(lev: array of Double; lab: TLabel);
+   procedure dispStat2(v0, v1, v2: Double; lab: TLabel);
    var s: string;
    begin
-     s := FloatToStrF(lev[0],ffNumber,7,Ord(altstatsf),JSONFrmt);
-     if (lev[1] <> 0) or (lev[2] <> 0) then
+     s := FloatToStrF(v0,ffNumber,7,Ord(altstatsf),JSONFrmt);
+     if (v1 <> 0) or (v2 <> 0) then
      begin
-       s := s + Chr(13) + '(';
-       if lev[1] <> 0 then
+       s := s + '  ' + '(';
+       if v1 <> 0 then
        begin
-         s := s + '' + FloatToStrF(lev[0]+lev[1],ffNumber,7,Ord(altstatsf),JSONFrmt); //🚧
-         if lev[2] <> 0 then s := s + '/';
+         s := s + '' + FloatToStrF(v0+v1,ffNumber,7,Ord(altstatsf),JSONFrmt); //🚧
+         if v2 <> 0 then s := s + '/';
        end;
-       if lev[2] <> 0 then
-         s := s + '' + FloatToStrF(lev[0]+lev[1]+lev[2],ffNumber,7,Ord(altstatsf),JSONFrmt); //✏
+       if v2 <> 0 then
+         s := s + '' + FloatToStrF(v0+v1+v2,ffNumber,7,Ord(altstatsf),JSONFrmt); //✏
        s := s + ')';
      end;
      lab.Caption := s;
@@ -2196,16 +1734,11 @@ var  i,i2,idx,cp2idx,cp3idx,curCol: Integer;
      if lab = nil then Exit;
      if lab.Tag = 0 then lab.Tag := lab.Color;
      lab.Color := lab.Tag;
-     lab.Font.Color := clBlack;
-//     if wl[0] = 0 then
-//       lab.Color := lab.Color + $202020;
+     lab.Font.Color := clSilver;
      for i := 0 to 2 do
-       wl[i] := weakLinks[i][ei];
+       wl[i] := FCurrentSystem.WeakLinks[i][ei];
      if wl[0]+wl[1]+wl[2] = 0 then
-     begin
-       lab.Color := clGray;
-       lab.Font.Color := clSilver;
-     end;
+       lab.Font.Color := clDkGray;
      if wl[0] = 0 then
        s := '--'
      else
@@ -2229,7 +1762,6 @@ var  i,i2,idx,cp2idx,cp3idx,curCol: Integer;
       negf: Boolean;
   begin
     Result := True;
-    if not FiltersCheck.Checked then Exit;
 
     if not BodiesCheck.Checked then
       if TObject(data) is TSystemBody then Result := False;
@@ -2246,15 +1778,6 @@ var  i,i2,idx,cp2idx,cp3idx,curCol: Integer;
 
     if Result and (fs <> '') then
     begin
-{
-      Result := False;
-      for i := 0 to row.Count - 1 do
-        if Pos(fs,LowerCase(row[i])) > 0 then
-        begin
-          Result := true;
-          break;
-        end;
- }
       for i2 := 0 to High(fsarr) do
         if fsarr[i2] <> '' then
         begin
@@ -2281,9 +1804,8 @@ begin
   if FHoldUpdate then Exit;
   if FCurrentSystem = nil then Exit;
 
-//todo: move all calculations to TStarSystem class
-
-  FCurrentSystem.UpdateMoons;
+  if FSystemMapDonor <> nil then
+    UpdateSystemMap;
 
   FCP2 := 0;
   FCP3 := 0;
@@ -2298,26 +1820,23 @@ begin
 
   fs := LowerCase(FilterEdit.Text);
   fsarr := SplitString(fs,'+');
-  filters := FiltersCheck.Checked;
+  filters := (fs <> '') or not BodiesCheck.Checked;
   altstatsf := AlteredStatsCheck.Checked;
 
   ListView.Items.BeginUpdate;
+  row := TStringList.Create;
   try
-
-    cl := TList.Create; //system constructions
-    sl := TStringList.Create; //orphan market ids
-    t23sl := TStringList.Create; //list of t2/t3 stations sorted by finish date/build order
-    row := TStringList.Create;
+    FCurrentSystem.CalculateStats(altstatsf);
+    cl := FCurrentSystem.Constructions;
 
     ListView.Items.Clear;
 
     SystemNameLabel.Caption := FCurrentSystem.StarSystem;
     s := FCurrentSystem.ArchitectName;
-     if s = '' then
-       //if FCurrentSystem.Population > 0 then
-         s := '(click to assign)';
+    if s = '' then
+      s := '(click to assign)';
     ArchitectLabel.Caption := s;
-    PopulationLabel.Caption := Format('%.0n', [double(FCurrentSystem.Population)]);;
+    PopulationLabel.Caption := Format('%.0n', [double(FCurrentSystem.Population)]);
     FactionsLabel.Caption := FCurrentSystem.Factions;
     LastUpdateLabel.Caption :=
       Copy(FCurrentSystem.LastUpdate,1,10) + ' ' + Copy(FCurrentSystem.LastUpdate,12,8) + ' UTC';
@@ -2326,185 +1845,28 @@ begin
     EDSMScanLabel.Visible := FCurrentSystem.SystemScan_EDSM <> '';
 
     PrimaryLabel.Caption := '(select primary)';
-{
+    PrimaryLabel.Hint := FCurrentSystem.T23PortOrderHint;
     if FCurrentSystem.PrimaryPortId <> '' then
     begin
-      PrimaryLabel.Caption := '(T1 primary)';
-      bm := DataSrc.DepotFromId(FCurrentSystem.PrimaryPortId);
-      if bm <> nil then
-      begin
-        ct := bm.GetConstrType;
-        if (ct <> nil) and (ct.Tier >= '2') then
-          PrimaryLabel.Caption := '(T2/T3 primary)';
-      end;
+      PrimaryLabel.Caption := 'Next Port Cost: ' + '  ' +
+        'T2: ' + FCurrentSystem.NextT2Cost.ToString + '   T3: ' + FCurrentSystem.NextT3Cost.ToString;
     end;
- }
-    PrimaryLabel.Hint := 'T2/T3 Port Order:' + Chr(13);
 
-    for i := 0 to 2 do
-    begin
-      ClearEconomies(weakLinks[i]);
-      orbSlotsTaken[i] := 0;
-      surfSlotsTaken[i] := 0;
-    end;
-    ClearEconomies(totWeakLinks);
+    dispStat(FCurrentSystem.Score[0], FCurrentSystem.Score[1], FCurrentSystem.Score[2], ScoreLabel);
+    dispStat2(FCurrentSystem.SecLev[0], FCurrentSystem.SecLev[1], FCurrentSystem.SecLev[2], SecLabel);
+    dispStat2(FCurrentSystem.DevLev[0], FCurrentSystem.DevLev[1], FCurrentSystem.DevLev[2], DevLabel);
+    dispStat2(FCurrentSystem.TechLev[0], FCurrentSystem.TechLev[1], FCurrentSystem.TechLev[2], TechLabel);
+    dispStat2(FCurrentSystem.WealthLev[0], FCurrentSystem.WealthLev[1], FCurrentSystem.WealthLev[2], WealthLabel);
+    dispStat2(FCurrentSystem.LivLev[0], FCurrentSystem.LivLev[1], FCurrentSystem.LivLev[2], LivLabel);
 
-    for i := 0 to 2 do
-    begin
-      seclev[i] := 0;
-      devlev[i] := 0;
-      techlev[i] := 0;
-      wealthlev[i] := 0;
-      livlev[i] := 0;
-    end;
-    techBonus := 35;
+    dispStat(FCurrentSystem.CP2[0], FCurrentSystem.CP2[1], FCurrentSystem.CP2[2], CP2Label);
+    dispStat(FCurrentSystem.CP3[0], FCurrentSystem.CP3[1], FCurrentSystem.CP3[2], CP3Label);
 
-    //get all system constructions
-    for i := 0 to DataSrc.Constructions.Count - 1 do
-      with TConstructionDepot(DataSrc.Constructions.Objects[i]) do
-        if StarSystem = FCurrentSystem.StarSystem then
-          if not Simulated and not Cancelled and (StationType <> 'FleetCarrier') then
-          begin
-            cl.Add(DataSrc.Constructions.Objects[i]);
-            if LinkedMarketId <> '' then sl.Add(LinkedMarketId);
-          end;
+    FCP2 := FCurrentSystem.CP2[0] + FCurrentSystem.CP2[1];
+    FCP3 := FCurrentSystem.CP3[0] + FCurrentSystem.CP3[1];
 
-    cl.Sort(@CompareConstr2); //sort constructions, finished - in progress - planned   
-
-    for i := 0 to cl.Count - 1 do
-      with TConstructionDepot(cl[i]) do
-      begin
-        if Tentative then continue;
-        
-        ct := GetConstrType;
-        if ct <> nil then
-        begin
-          idx := 0;
-          if not Finished then idx := 1;
-          if Planned then idx := 2;
-          if not altstatsf then
-          begin
-            seclev[idx] := seclev[idx] + ct.SecLev;
-            devlev[idx] := devlev[idx] + ct.DevLev;
-            techlev[idx] := techlev[idx] + ct.TechLev;
-            wealthlev[idx] := wealthlev[idx] + ct.WealthLev;
-            livlev[idx] := livlev[idx] + ct.StdLivLev;
-          end
-          else
-          if MarketId = FCurrentSystem.PrimaryPortId then
-          begin
-            seclev[idx] := seclev[idx] + ct.SecLev * cPrimStatModifiers[sSec];
-            devlev[idx] := devlev[idx] + ct.DevLev * cPrimStatModifiers[sDev];
-            techlev[idx] := techlev[idx] + ct.TechLev * cPrimStatModifiers[sTech];
-            wealthlev[idx] := wealthlev[idx] + ct.WealthLev * cPrimStatModifiers[sWealth];
-            livlev[idx] := livlev[idx] + ct.StdLivLev * cPrimStatModifiers[sStdLiv];
-          end
-          else
-          begin
-            seclev[idx] := seclev[idx] + ct.SecLev * cStatModifiers[sSec];
-            devlev[idx] := devlev[idx] + ct.DevLev * cStatModifiers[sDev];
-            techlev[idx] := techlev[idx] + ct.TechLev * cStatModifiers[sTech];
-            wealthlev[idx] := wealthlev[idx] + ct.WealthLev * cStatModifiers[sWealth];
-            livlev[idx] := livlev[idx] + ct.StdLivLev * cStatModifiers[sStdLiv];
-          end;
-
-          score[idx] := score[idx] + ct.Score;
-
-          if ct.IsOrbital then
-            orbSlotsTaken[idx] := orbSlotsTaken[idx] + 1
-          else
-            surfSlotsTaken[idx] := surfSlotsTaken[idx] + 1;
-
-          //primary port has no CP cost
-          if MarketId = FCurrentSystem.PrimaryPortId then
-          begin
-            if ct.CP2 > 0 then cp2[idx] := cp2[idx] + ct.CP2;
-            if ct.CP3 > 0 then cp3[idx] := cp3[idx] + ct.CP3;
-          end
-          else
-          begin
-            cp2idx := idx;
-            cp3idx := idx;
-           //started constructions already use up CPs
-            if idx = 1 then
-            begin
-              if ct.CP2 < 0 then cp2idx := 0;
-              if ct.CP3 < 0 then cp3idx := 0;
-            end;
-            cp2[cp2idx] := cp2[cp2idx] + ct.CP2;
-            cp3[cp3idx] := cp3[cp3idx] + ct.CP3;
-          end;
-
-          if ct.IsT23Port then
-          begin
-            techlev[idx] := techlev[idx] + techBonus;
-            techBonus := 0;
-
-            if MarketId <> FCurrentSystem.PrimaryPortId then
-            begin
-              s := 'B';
-              if Status = '' then s := 'A'; //builds before Updated 2 come first?
-              if not Finished then s := 'Y';
-              if Planned then s := 'Z';
-              s := s + IntToStr(BuildOrder).PadLeft(6,'0');
-              s := s + FirstUpdate;
-              t23sl.AddObject(s,cl[i]);
-            end
-            else
-              PrimaryLabel.Hint := PrimaryLabel.Hint + StationName + ' (primary)' + Chr(13);
-          end;
-        end;
-     end;
-
-    t23sl.Sort;
-    for i := 1 to t23sl.Count do
-    begin
-      with TConstructionDepot(t23sl.Objects[i-1]) do
-      begin
-        ct := GetConstrType;
-        if i > 2 then
-        begin
-          t2penalty := -2 * (i-2);
-          t3penalty := -6 * (i-2);
-          idx := 0;
-          if Planned then idx := 2;
-          if ct.Tier = '2' then
-            cp2[idx] := cp2[idx] + t2penalty;
-          if ct.Tier = '3' then
-            cp3[idx] := cp3[idx] + t3penalty;
-        end;
-        s := StationName;
-        if s = '' then s := ct.StationType;
-        PrimaryLabel.Hint := PrimaryLabel.Hint + s + ' T' + ct.Tier + Chr(13);
-      end;
-    end;
-   if FCurrentSystem.PrimaryPortId <> '' then
-   begin
-     i := Max(0,t23sl.Count-1);
-     PrimaryLabel.Caption := 'Next Port Cost: ' + Chr(13) +
-        'T2: ' + (3+2*i).ToString + '   T3: ' + (6+6*i).ToString;
-    end;
-    dispStat(score,ScoreLabel);
-    dispStat2(seclev,SecLabel);
-    dispStat2(devlev,devLabel);
-    dispStat2(techlev,TechLabel);
-    dispStat2(wealthlev,WealthLabel);
-    dispStat2(livlev,LivLabel);
-
-    dispStat(cp2,CP2Label);
-    dispStat(cp3,CP3Label);
-
-    FCP2 := cp2[0] + cp2[1];
-    FCP3 := cp3[0] + cp3[1];
-
-
-    ResolveConstructions(cl);
-    GetSystemLinks(cl,weakLinks,totWeakLinks);
-
-    for ei := Low(ei) to ecoTour do
+    for ei := Low(ei) to High(ei) do
       dispLinks(ei);
-
-
 
     SlotsLabel.Caption := 'Slots •⚪-- 🏭--';
     if FCurrentSystem.OrbitalSlots + FCurrentSystem.SurfaceSlots > 0 then
@@ -2513,8 +1875,8 @@ begin
       surfFree := FCurrentSystem.SurfaceSlots;
       for i := 0 to 2 do
       begin
-        orbFree := orbFree - orbSlotsTaken[i];
-        surfFree := surfFree - surfSlotsTaken[i];
+        orbFree := orbFree - FCurrentSystem.OrbSlotsTaken[i];
+        surfFree := surfFree - FCurrentSystem.SurfSlotsTaken[i];
       end;
       SlotsLabel.Caption := 'Slots •⚪' + orbFree.ToString +  ' 🏭' + surfFree.ToString;
       SlotsLabel.Font.Color := clSilver;
@@ -2522,23 +1884,9 @@ begin
         SlotsLabel.Font.Color := clYellow;
     end;
 
-    if FCurrentSystem.Bodies.Count > 0 then
-    for i := 0 to DataSrc.RecentMarkets.Count - 1 do
-      with TBaseMarket(DataSrc.RecentMarkets.Objects[i]) do
-        if StarSystem = FCurrentSystem.StarSystem then
-          if StationType <> 'FleetCarrier' then
-            if sl.IndexOf(MarketId) = -1 then
-            begin
-              bm := TBaseMarket(DataSrc.RecentMarkets.Objects[i]);
-              bm.IsOrphan := True;
-              TSystemBody(FCurrentSystem.Bodies.Objects[0]).Constructions.Add(bm);
-            end;
-
-
     try
       ListView.Items.BeginUpdate;
       try
-
         for i := 0 to FCurrentSystem.Bodies.Count - 1 do
         begin
           b := TSystemBody(FCurrentSystem.Bodies.Objects[i]);
@@ -2548,8 +1896,7 @@ begin
           if b.PrimaryLoc then s := s + ' ⚑';
           addCaption(s);
           addSubItem(b.BodyType);
-          s := '';
-          s := s + b.ReserveLevel;
+          s := b.ReserveLevel;
 
           addSubItem(s);
           s := '';
@@ -2571,15 +1918,15 @@ begin
           addSubItem(IfThen(b.TidalLock,'Yes',''),true);
           addSubItem(IfThen(b.Terraformable,'Yes',''),true);
 
-          //addSubItem(FloatToStrF(b.OrbitalInclination,ffFixed,7,1));
           s := '';
           if (b.OrbitalInclination > 0.1) or (b.OrbitalInclination < -0.1) then
             s := FloatToStrF(b.OrbitalInclination,ffFixed,7,1);
           addSubItem(s,true);
 
           addSubItem(FloatToStrF(b.Radius,ffFixed,7,1));
-          addSubItem(FloatToStrF(b.RotationPeriod,ffFixed,7,1));
-          addSubItem(FloatToStrF(b.OrbitalPeriod,ffFixed,7,1));
+          addSubItem(FloatToStrF(b.RotationPeriod,ffFixed,7,2));
+          addSubItem(FloatToStrF(b.OrbitalPeriod,ffFixed,7,2));
+          addSubItem(FloatToStrF(b.AxialTilt,ffFixed,7,2));
           addSubItem(FloatToStrF(b.SemiMajorAxis,ffFixed,12,1));
 
           //not visible
@@ -2589,56 +1936,40 @@ begin
           addSubItem(s);
 
           if CheckFilter(b) then
-          begin
             addRow(b);
 
-
-            //test
-          end;
+          if (b.orbSlots+b.SurfSlots>0) then
           begin
-
-            if (b.orbSlots+b.SurfSlots>0) then
+            orbSlots := b.OrbSlots;
+            surfSlots := b.SurfSlots;
+            for i2 := 0 to b.Constructions.Count - 1 do
             begin
-              orbSlots := b.OrbSlots;
-              surfSlots := b.SurfSlots;
-              for i2 := 0 to b.Constructions.Count - 1 do
+              if TObject(b.Constructions[i2]) is TConstructionDepot then
+                if TConstructionDepot(b.Constructions[i2]).IsOrbital then
+                  Dec(orbSlots)
+                else
+                  Dec(surfSlots);
+            end;
+            if FreeSlotsCheck.Checked or (orbSlots < 0) or (surfSlots < 0) then
+            if (orbSlots <> 0) or (surfSlots <> 0) then
+            begin
+              s := '';
+              s := '  ' + b.BodyName;
+              addCaption(s);
+              addSubItem('  ◌ free:' +
+                IfThen(orbSlots<>0,' ⚪• ' + orbSlots.toString + '  ','') +
+                IfThen(surfSlots<>0,' 🏭 ' + surfSlots.toString,''));
+              if not BodiesCheck.Checked then
               begin
-                if TObject(b.Constructions[i2]) is TConstructionDepot then
-                  if TConstructionDepot(b.Constructions[i2]).IsOrbital then
-                    Dec(orbSlots)
-                  else
-                    Dec(surfSlots);
-              end;
-              if {not FiltersCheck.Checked or} FreeSlotsCheck.Checked or (orbSlots < 0) or (surfSlots < 0) then
-              if (orbSlots <> 0) or (surfSlots <> 0) then
-              begin
+                addSubItem(b.BodyType);
                 s := '';
-                if FiltersCheck.Checked then
-                  s := '  ' + b.BodyName;
-                addCaption(s);
-                addSubItem('  ◌ free:' +
-                  IfThen(orbSlots<>0,' ⚪• ' + orbSlots.toString + '  ','') +
-                  IfThen(surfSlots<>0,' 🏭 ' + surfSlots.toString,''));
-                if not BodiesCheck.Checked then
-                begin
-                  addSubItem(b.BodyType);
-                  s := '';
-                  if FShowEconomies then
-                    s := b.Economies_nice;
-                  addSubItem(s);
-                end;
-                addRow(b);
+                if FShowEconomies then
+                  s := b.Economies_nice;
+                addSubItem(s);
               end;
+              addRow(b);
             end;
           end;
-
-
-         //if b is a ring, the link resolution is not reset after parent's iteration
-          //and thus carries over from parent body
-          if FShowEconomies then
-            if not b.IsRing then
-              if b.Constructions.Count > 0  then
-                ResolveBodyLinks(b,surfLinks,orbLinks,bwLinks);
 
           for i2 := 0 to b.Constructions.Count - 1 do
           begin
@@ -2649,7 +1980,7 @@ begin
 
             ct := DataSrc.ConstructionTypes.TypeById[bm.ConstructionType];
             s := '';
-            if FiltersCheck.Checked then
+            if filters then
               s := '  ' + bm.Body
             else
               if (bm.Body <> b.BodyName) and bm.IsOrphan then
@@ -2657,7 +1988,7 @@ begin
             if s <> '' then
               if b.IsMoon or b.IsRing then s := '  ' + s;
             addCaption(s);
-            //orphans attached to main star
+
             m := nil;
             cd := nil;
             if bm is TMarket then m := TMarket(bm);
@@ -2665,12 +1996,10 @@ begin
             begin
               cd := TConstructionDepot(bm);
               s := '  ';
-              //s := s + IfThen((ct <> nil) and (ct.Location = 'Orbital'),'⚪• ','🏭 ');
-              //s := s + IfThen(TConstructionDepot(bm).Finished,'','🚧');
               s := s + IfThen(cd.Planned,'✏',
                        IfThen(cd.Finished,'🚩',
                        IfThen(cd.Tentative,'💭','🚧')));
-              s := s + IfThen(cd.IsOrbital,'⚪•','🏭'); //⚪○• 🏭
+              s := s + IfThen(cd.IsOrbital,'⚪•','🏭');
               if bm.LinkedMarketId <> '' then
               begin
                 m := DataSrc.MarketFromID(bm.LinkedMarketId);
@@ -2681,7 +2010,6 @@ begin
                     s := s + bm.StationName
                   else
                     s := s + m.StationName;
-                  //cl.Remove(m);
                 end
                 else
                   s := s + ' ' + bm.StationName;
@@ -2713,32 +2041,8 @@ begin
             if FShowEconomies then
             if (bm is TConstructionDepot) and (ct <> nil) then
             begin
-              cEconomies := DataSrc.EconomySets.GetStationEconomies(cd,b);
-              if ct.Economy = 'Colony' then
-                AddEconomies(cEconomies,b.Economies);
 
-//              if ct.IsPort then
-              eb := nil;
-              if cd.LinkHub then
-              begin
-                eb := b;
-                if b.IsRing then eb := b.ParentBody;
-                if eb <> nil then
-                begin
-                  if bm = eb.SurfLinkHub then
-                    AddEconomies(cEconomies,surfLinks);
-                  if bm = eb.OrbLinkHub then
-                  begin
-                    AddEconomies(cEconomies,orbLinks);
-
-                    //if eb.SurfLinkHub <> nil then
-                    //  AddEconomies(cEconomies,DataSrc.EconomySets.GetUpLinkEconomies(eb.SurfLinkHub,eb));
-                  end;
-                end;
-                AddEconomies(cEconomies,totWeakLinks);
-                SubEconomies(cEconomies,bwLinks);
-              end;
-              calcEco := FormatEconomies(cEconomies);
+              calcEco := bm.CalculatedEconomies;
 
               if curEco = '' then
               begin
@@ -2746,13 +2050,16 @@ begin
                 calcEco := '';
               end;
 
-              if (eb = nil) or (bm <> eb.orbLinkHub) then //no strong links/uplinks from orbital link hub port
+              eb := b;
+              if b.IsRing then eb := b.ParentBody;
+
+              if (eb = nil) or (bm <> eb.OrbLinkHub) then
               begin
                 s2 := DataSrc.EconomySets.GetLinkEconomies_nice(cd,b);
                 if s2 <> '' then s := s + '(🔗' + s2 + ') ';
 
-                if ShowUpLinksCheck.Checked {and not bm.IsOrbital} then
-                if not cd.LinkHub or ((eb <> nil) and (bm = eb.surfLinkHub) and (eb.OrbLinkHub <> nil)) then
+                if ShowUpLinksCheck.Checked then
+                if not cd.LinkHub or ((eb <> nil) and (bm = eb.SurfLinkHub) and (eb.OrbLinkHub <> nil)) then
                 begin
                   s2 := FormatEconomies(DataSrc.EconomySets.GetUpLinkEconomies(cd,b));
                   if s2 <> '' then s := s + '( ⬆ ' + s2 + ') ';
@@ -2761,32 +2068,32 @@ begin
             end;
             addSubItem('  ' + s);
 
-
-//            addSubItem(comment);
-//            addSubItem('');
             s := '';
             s2 := '';
             if cd <> nil then s2 := cd.Faction_short;
             if m <> nil then s2 := m.Faction_short;
-            //addSubItem(s);
             if s2 <> '' then s := s + '👥' + s2 + ' ';
 
             s2 := '';
             if m <> nil then
-            begin
-              if Pos('shipyard',m.Services) > 0  then s2 := s2 + '🚀SY ';
-              if Pos('outfitting',m.Services) > 0  then s2 := s2 + '⚒OF ';
-              if Pos('exploration',m.Services) > 0  then s2 := s2 + '🌐UC ';
-              if Pos('facilitator',m.Services) > 0  then s2 := s2 + '⚖IF ';
-            end;
+              s2 := m.Services_short;
             if s2 <> '' then s := s + s2;
             if comment <> '' then s := s + comment + ' ' ;
             addSubItem(s);
-
             s := '';
             if bm.BuildOrder <> 0 then
               s := '#' + bm.BuildOrder.ToString;
             addSubItem(s);
+
+            addSubItem('');
+            if FShowStats then
+            begin
+              s := '';
+              if ct <> nil then
+                s := ct.RawStats_nice;
+              addSubItem(s);
+            end;
+
 
             if CheckFilter(bm) then
             begin
@@ -2808,10 +2115,8 @@ begin
                   addSubItem('    --- missing: ' + cd.GetConstrType.Requirements);
                   addRow(bm);
                 end;
-
             end;
           end;
-
         end;
       finally
         ListView.Items.EndUpdate;
@@ -2825,54 +2130,24 @@ begin
 
   finally
     ListView.Items.EndUpdate;
-    cl.Free;
-    sl.Free;
-    t23sl.Free;
-    row.Free;
+     row.Free;
     if keepSel then
       RestoreSelection;
   end;
 end;
 
-procedure TSystemInfoForm.AddBioSignalsMenuItemClick(Sender: TObject);
+procedure TSystemInfoForm.WealthLabelDblClick(Sender: TObject);
 begin
-  if ListView.Selected = nil then Exit;
-  if TObject(ListView.Selected.Data) is TSystemBody then
-    with TSystemBody(ListView.Selected.Data) do
-    begin
-      FeaturesModified := True;
-      case TMenuItem(Sender).Tag of
-        0: BiologicalSignals := BiologicalSignals + 1;
-        1: GeologicalSignals := GeologicalSignals + 1;
-        -1:
-          begin
-            BiologicalSignals := 0;
-            GeologicalSignals := 0;
-//            SignalsModified := False;
-          end;
-      end;
-      FCurrentSystem.ResetEconomies;
-      FCurrentSystem.Save;
-    end;
-  UpdateView;
-end;
+  ResetFilters;
+  BeginFilterChange;
+  try
+    StatsCheck.Checked := True;
+    FilterEdit.Text := cStatNames[TSystemStat(TLabel(Sender).Tag)] + ' ';
+  finally
+    EndFilterChange;
+    UpdateView;
+  end;
 
-procedure TSystemInfoForm.AddConstructionMenuItemClick(Sender: TObject);
-begin
-  if ListView.Selected = nil then Exit;
-  if TObject(ListView.Selected.Data) is TSystemBody then
-  begin
-    StationInfoForm.NewConstruction(FCurrentSystem,TSystemBody(ListView.Selected.Data).BodyName);
-    StationInfoForm.Show;
-  end;
-  if TObject(ListView.Selected.Data) is TMarket then
-  begin
-    if Vcl.Dialogs.MessageDlg('This market may be linked to existing construction.' + Chr(13) +
-       'Are you sure you want to create a new construction?',
-       mtConfirmation, [mbYes, mbNo], 0, mbNo) = mrNo then Exit;
-    StationInfoForm.AddLinkedConstruction(TMarket(ListView.Selected.Data));
-    StationInfoForm.Show;
-  end;
 end;
 
 procedure TSystemInfoForm.AddLabelsMenuItemClick(Sender: TObject);
@@ -2885,25 +2160,14 @@ begin
 end;
 
 procedure TSystemInfoForm.ApplySettings;
-var i,fs: Integer;
-    fn: string;
-    clr: TColor;
+var clr: TColor;
 begin
   ShowInTaskBar := Opts.Flags['ShowInTaskbar'];
   with Panel1 do
   begin
-  {
-    if not Opts.Flags['DarkMode'] then
-    begin
-      Font.Color := clSilver;
-    end
-    else
-  }
-    begin
-      clr := EDCDForm.TextColLabel.Font.Color;
-      Font.Color := clr;
-      SystemNameLabel.Font.Color := clr;
-    end;
+    clr := EDCDForm.TextColLabel.Font.Color;
+    Font.Color := clr;
+    SystemNameLabel.Font.Color := clr;
   end;
 
   with ListView do
@@ -2918,7 +2182,7 @@ begin
     else
     begin
       clr := EDCDForm.TextColLabel.Font.Color;
-      Color := $6B5E4F; //$484848; $585140
+      Color := $6B5E4F;
       Font.Color := clr;
     end;
   end;
@@ -2935,7 +2199,7 @@ begin
   FListViewVScrollPos := 0;
   if ListView.TopItem <> nil then
   begin
-    FListViewVScrollPos := GetScrollPos(ListView.Handle,SB_VERT); //this is not in pixels!
+    FListViewVScrollPos := GetScrollPos(ListView.Handle,SB_VERT);
     r := ListView.TopItem.DisplayRect(drBounds);
     FListViewVScrollPos := FListViewVScrollPos * r.Height;
   end;
@@ -2971,13 +2235,11 @@ begin
       ListView.Items[i].Focused := True;
       ListView.ItemIndex := i;
       ListView.Items[i].MakeVisible(false);
-
-      //todo: make nice centering based on ItemHeight, not 7 positions upfront
       ListView.Items[Min(i+7,ListView.Items.Count - 1)].MakeVisible(false);
       break;
     end;
   end;
 end;
 
-
 end.
+

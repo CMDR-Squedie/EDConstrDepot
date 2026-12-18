@@ -5,7 +5,7 @@ interface
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
   Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.ExtCtrls, Vcl.StdCtrls, Vcl.Imaging.pngimage,
-  Vcl.Menus, DataSource, System.Math, Winapi.ShellAPI;
+  Vcl.Menus, DataTypes, DataSource, System.Math, Winapi.ShellAPI;
 
 type
   TSystemPictForm = class(TForm)
@@ -30,6 +30,7 @@ type
     procedure PopupMenuPopup(Sender: TObject);
     procedure ReloadPictureMenuItemClick(Sender: TObject);
     procedure ToggleOverlayMenuItemClick(Sender: TObject);
+    procedure FormShow(Sender: TObject);
   private
     { Private declarations }
     FCurrentSystem: TStarSystem;
@@ -50,7 +51,7 @@ implementation
 
 {$R *.dfm}
 
-uses Clipbrd, Main, Colonies, SystemInfo;
+uses Clipbrd, Main, Colonies, SystemInfo, Settings;
 
 procedure TSystemPictForm.ClearPictureMenuItemClick(Sender: TObject);
 begin
@@ -87,7 +88,13 @@ end;
 
 procedure TSystemPictForm.FormCreate(Sender: TObject);
 begin
+  ApplyWindowOpts(self,'SystemPict');
   ApplySettings;
+end;
+
+procedure TSystemPictForm.FormShow(Sender: TObject);
+begin
+  ReApplyWindowStyles(self);
 end;
 
 procedure TSystemPictForm.PastePictureMenuItemClick(Sender: TObject);

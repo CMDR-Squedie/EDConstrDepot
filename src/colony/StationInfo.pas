@@ -4,7 +4,7 @@ interface
 
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
-  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls, DataSource, Settings,
+  Vcl.Controls, Vcl.Forms, Vcl.Dialogs, Vcl.StdCtrls, Vcl.ExtCtrls, DataTypes, DataSource, Settings,
   System.StrUtils, System.DateUtils, Vcl.ComCtrls, Vcl.Menus, System.Math;
 
 type
@@ -280,11 +280,13 @@ begin
 //  TypeCombo.Items.Insert(0,'( other )');
   TypeCombo.Items.Insert(0,'( unknown )');
 
+  ApplyWindowOpts(self,'StationInfo');
   ApplySettings;
 end;
 
 procedure TStationInfoForm.FormShow(Sender: TObject);
 begin
+  ReApplyWindowStyles(self);
   if NameEdit.Text = '' then
     NameEdit.SetFocus
   else
