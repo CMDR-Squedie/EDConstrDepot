@@ -4,13 +4,14 @@ object SummaryForm: TSummaryForm
   Caption = 'Summary'
   ClientHeight = 720
   ClientWidth = 414
-  Color = clBtnFace
+  Color = clBlack
+  DoubleBuffered = True
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -13
   Font.Name = 'Bahnschrift SemiCondensed'
   Font.Style = []
-  Position = poScreenCenter
+  Position = poDesigned
   OnCreate = FormCreate
   OnShow = FormShow
   TextHeight = 16

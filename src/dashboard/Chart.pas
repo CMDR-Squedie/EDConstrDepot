@@ -6,7 +6,7 @@ uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
   Vcl.Controls, Vcl.Forms, Vcl.Dialogs, System.Skia, Vcl.Skia, System.StrUtils, System.TypInfo,
   System.IniFiles, System.DateUtils, System.Math, Vcl.Menus, Vcl.StdCtrls, System.IOUtils,
-  Datasource;
+  DataTypes, DataSource;
 
 type
   //ctDual and ctCombo are special charts for displaying secondary values
@@ -71,6 +71,7 @@ type
     procedure MenuLabelClick(Sender: TObject);
     procedure SvgAreaMouseDown(Sender: TObject; Button: TMouseButton;
       Shift: TShiftState; X, Y: Integer);
+    procedure FormShow(Sender: TObject);
   private
     { Private declarations }
 
@@ -298,7 +299,7 @@ begin
     csRedToGreen:      begin lowColor := '#d00000'; midColor := '#ffff00'; hiColor := '#00a000'; end;
     csRedToGreen2:     begin lowColor := '#800000'; midColor := '#a0a0a0'; hiColor := '#008000'; end;
     csMechanical:      begin lowColor := '#2c3e50'; hiColor := '#bdc3c7'; end;
-    csCrimson:         begin lowColor := '#60035e'; hiColor := '#af0b71'; end;
+    csCrimson:         begin lowColor := '#650863'; hiColor := '#df173f'; end;
     csPurYel:          begin lowColor := '#1a2a6c'; midColor := '#b21f1f'; hiColor := '#fdd32d'; end;
     csSunset:          begin lowColor := '#ff1e56'; midColor := '#f9c942'; hiColor := '#1e90ff'; end;
     csCyan:            begin lowColor := '#1f4037'; hiColor := '#99f2c8'; end;
@@ -1160,7 +1161,7 @@ begin
 
     if coAuxLine in ChartOptions then
       SL.Add(Format('<path d="%s" fill="none" stroke="%s" stroke-width="2"/>',
-        [Path2Data,'url="grad2"']));
+        [Path2Data,'url(#grad2)']));
 
 
     if (coAvgLine in ChartOptions) and (avgCnt > 0) then
@@ -1233,11 +1234,18 @@ begin
   ShowInTaskBar := Opts.Flags['ShowInTaskbar'];
   //FChartData := TChartData.Create('');
   SvgArea.PopupMenu := DashboardForm.PopupMenu;
+
+  ApplyWindowOpts(self,'Chart');
 end;
 
 procedure TChartForm.FormDestroy(Sender: TObject);
 begin
   FChartData.Free;
+end;
+
+procedure TChartForm.FormShow(Sender: TObject);
+begin
+  ReApplyWindowStyles(self);
 end;
 
 procedure TChartForm.MenuLabelClick(Sender: TObject);
@@ -1421,7 +1429,7 @@ procedure GetConstrContrib(mode: Integer; cd: TConstructionDepot; cmdr: string; 
 var s,lastdts,nowdts: string;
     i,idx: Integer;
     dt,maxdt: TDateTime;
-    v,vsum,quota,avg,contrib,dq: Int64;
+    v,vsum,quota,avg,contrib,dq,delivered: Int64;
     cnt: Integer;
     Values: TArray<string>;
 begin
@@ -1463,6 +1471,10 @@ begin
 
   if not cd.Finished then
   begin
+
+    delivered := Trunc(cd.ActualHaul * cd.GetProgress);
+    if delivered > contrib then
+      contrib := delivered;
     cnt := 0;
     vsum := 0;
     nowdts := Copy(DateToISO8601(NowUTC),1,10);
@@ -1666,7 +1678,8 @@ begin
 
   end;
 
-  while (dataSeries.Count > 0) and (dataSeries.ValueFromIndex[0] = '0') do
+  //leave just last zero pop reading
+  while (dataSeries.Count > 1) and (dataSeries.ValueFromIndex[1] = '0') do
     dataSeries.Delete(0);
 
 //  while dataSeries.ValueFromIndex[dataSeries.Count-1] = '0' do
@@ -1705,7 +1718,7 @@ begin
     case mode of
       1: v := sys.Population;
       2: v := sys.PopDailyChange;
-      3: v := sys.GetScore;
+      3: v := sys.GetCurScore;
       4: begin v := sys.Population; v2 := sys.PopDailyChange; end;
       5: v := sys.GetRawStat(sDev);
       6: v := sys.GetRawStat(sTech);

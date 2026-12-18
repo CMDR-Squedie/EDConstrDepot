@@ -86,19 +86,13 @@ implementation
 
 {$R *.dfm}
 
-uses DataSource, Main, Settings, Clipbrd, Bodies, Chart, Dashboard;
+uses DataTypes, DataSource, Main, Settings, Clipbrd, Bodies, Chart, Dashboard;
 
 
 
 procedure TSummaryForm.CmdrComboBoxChange(Sender: TObject);
 begin
-  FCurCmdr := '';
-  if CmdrComboBox.ItemIndex > 0 then
-    FCurCmdr := DataSrc.Commanders.Names[CmdrComboBox.ItemIndex-1];
-
   UpdateItems;
-  if DashboardForm.Visible then
-    DashboardForm.UpdateCharts(true,FCurCmdr,FCurTaskGroup);
 end;
 
 procedure TSummaryForm.UpdateItems;
@@ -108,10 +102,11 @@ var i,i2,i3: Integer;
     isColonyf: Boolean;
     totPop,totPopInc,pop: Int64;
     totHaul,totScore,totSystems,totConstr,totT3,totT3Surf,totT2,totT1surf,totT1orb: Integer;
-    totSystems10,totSystems100,totSystems1b,totShipyards,totTechBrokers: Integer;
+    totSystems10,totSystems100,totSystems1b,totShipyards,totTechBrokers,totRecordCleaners: Integer;
     totELW,totWW,totAW,totELW2,totWW2,totAW2,totELW3,totWW3,totAW3: Integer;
     totLandRings,totG4,totG5,totGW,totGH,
-      totLandOxy,totLandWater,totLandHelium,totAbundLife,totLandAtmMoons,totWaterGeysers,totMetalRings,totLandTiny: Integer;
+      totLandOxy,totLandWater,totLandHelium,totAbundLife,totLandAtmMoons,totWaterGeysers,
+      totMetalRings,totLandTiny,totMagmaRocky: Integer;
     ct: TConstructionType;
     s,lasttms: string;
     dt: TDateTime;
@@ -134,6 +129,15 @@ var i,i2,i3: Integer;
     end;
 
 begin
+
+  FCurCmdr := '';
+  if CmdrComboBox.ItemIndex > 0 then
+    FCurCmdr := DataSrc.Commanders.Names[CmdrComboBox.ItemIndex-1];
+
+  FCurTaskGroup := '';
+  if TaskGroupComboBox.ItemIndex > 0 then
+    FCurTaskGroup := TaskGroupComboBox.Items[TaskGroupComboBox.ItemIndex];
+
   ListView.Items.Clear;
   FPopHistory.Clear;
 
@@ -166,6 +170,7 @@ begin
   totConstr := 0;
   totShipyards := 0;
   totTechBrokers := 0;
+  totRecordCleaners := 0;
   totELW := 0;
   totWW := 0;
   totAW := 0;
@@ -187,6 +192,7 @@ begin
   totGH := 0;
   totGW := 0;
   totMetalRings := 0;
+  totMagmaRocky := 0;
   totLandTiny := 0;
   for i := 0 to DataSrc.StarSystems.Count - 1 do
   begin
@@ -211,7 +217,7 @@ begin
 
     totPop := totPop + sys.Population;
     totPopInc := totPopInc + sys.PopDailyChange;
-    totScore := totScore + sys.GetScore;
+    totScore := totScore + sys.GetCurScore;
     Inc(totSystems);
     if sys.Population >= 1000000000 then
       Inc(totSystems1b)
@@ -265,6 +271,7 @@ begin
       begin
         if Pos('shipyard',Services) > 0 then Inc(totShipyards);
         if Pos('techBroker',Services) > 0 then Inc(totTechBrokers);
+        if Pos('UnderworldContact',Services) > 0 then Inc(totRecordCleaners);
          //if Pos('outfitting',m.Services) > 0  then s := s + '⚒OF ';
         //if Pos('exploration',m.Services) > 0  then s := s + '🌐UC ';
         //if Pos('facilitator',m.Services) > 0  then s := s + '⚖IF ';
@@ -309,6 +316,8 @@ begin
           if (Radius > 0) and (Radius < 250) then Inc(totLandTiny);
           if GeologicalSignals > 0 then
             if Pos('major water',LowerCase(Volcanism)) > 0 then Inc(totWaterGeysers);
+          if Pos('rocky',s) > 0 then
+            if Pos('metallic magma',LowerCase(Volcanism)) > 0 then Inc(totMagmaRocky);
 
         end;
         if Pos('giant',s) > 0 then
@@ -351,6 +360,7 @@ begin
   addHeader('FACILITIES');
   addStat('Shipyards',totShipyards);
   addStat('Tech Brokers',totTechBrokers,false);
+  addStat('Record Cleaners',totRecordCleaners,false);
 
   addHeader('PLANETS OF INTEREST');
   addStat('Earth-like worlds',totELW,false,'earth');
@@ -375,6 +385,11 @@ begin
   addStat('Landable w/Major Water Geysers',totWaterGeysers,false,'land+major water+geo');
   addStat('Tiny Landable',totLandTiny,false,'land+tiny');
   addStat('Planetary Rings - Metallic',totMetalRings,false, 'metallic+ring+~belt+~magma');
+  addStat('Landable Rocky w/Metallic Magma',totMagmaRocky,false, 'land+rocky+metallic+magma');
+
+
+  if DashboardForm.Visible then
+    DashboardForm.UpdateCharts(true,FCurCmdr,FCurTaskGroup);
 
 end;
 
@@ -392,13 +407,7 @@ end;
 
 procedure TSummaryForm.TaskGroupComboBoxChange(Sender: TObject);
 begin
-  FCurTaskGroup := '';
-  if TaskGroupComboBox.ItemIndex > 0 then
-    FCurTaskGroup := TaskGroupComboBox.Items[TaskGroupComboBox.ItemIndex];
-
   UpdateItems;
-  if DashboardForm.Visible then
-    DashboardForm.UpdateCharts(true,FCurCmdr,FCurTaskGroup);
 end;
 
 procedure TSummaryForm.ApplySettings;
@@ -429,7 +438,6 @@ begin
     Font.Name := Opts['FontName2'];
     Font.Size := Opts.Int['FontSize2'];
   end;
-
 end;
 
 procedure TSummaryForm.CopyMenuItemClick(Sender: TObject);
@@ -461,6 +469,7 @@ end;
 procedure TSummaryForm.FormCreate(Sender: TObject);
 begin
   FPopHistory := THashedStringList.Create;
+  ApplyWindowOpts(self,'Summary');
   ApplySettings;
   ListView.Items.Clear;
 end;
@@ -469,6 +478,7 @@ procedure TSummaryForm.FormShow(Sender: TObject);
 var i: Integer;
     sl: TStringList;
 begin
+  ReApplyWindowStyles(self);
   for i := CmdrComboBox.Items.Count - 1 downto 1 do
     CmdrComboBox.Items.Delete(i);
   for i := 0 to DataSrc.Commanders.Count - 1 do

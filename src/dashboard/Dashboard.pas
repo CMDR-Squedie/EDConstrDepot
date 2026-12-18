@@ -135,7 +135,7 @@ implementation
 
 {$R *.dfm}
 
-uses Summary, Chart, DataSource, Settings, Main, Clipbrd;
+uses Summary, Chart, DataTypes, DataSource, Settings, Main, Clipbrd;
 
 
 procedure TDashboardForm.AdjustDataSeries1MenuItemClick(Sender: TObject);
@@ -298,6 +298,7 @@ begin
 
   if Visible then
     UpdateCharts(true);
+
 end;
 
 procedure TDashboardForm.FormCreate(Sender: TObject);
@@ -306,13 +307,16 @@ begin
   for i := 0 to ChartList.Count - 1 do
     ChartListBox.Items.Add(ChartList.ValueFromIndex[i] + '  (' + ChartList.Names[i] + ')');
 
+  ApplyWindowOpts(self,'Dashboard');
   ApplySettings;
+
   EDCDForm.ChartArea.PopupMenu := DashboardForm.PopupMenu;
   EDCDForm.ChartArea.OnDblClick := SvgDblClick;
 end;
 
 procedure TDashboardForm.FormShow(Sender: TObject);
 begin
+  ReApplyWindowStyles(self);
   UpdateCharts(true);
 end;
 

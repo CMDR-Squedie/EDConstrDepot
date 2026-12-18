@@ -5,6 +5,7 @@ object DashboardForm: TDashboardForm
   ClientHeight = 800
   ClientWidth = 1200
   Color = clBlack
+  DoubleBuffered = True
   Font.Charset = DEFAULT_CHARSET
   Font.Color = clWindowText
   Font.Height = -12
@@ -267,7 +268,7 @@ object DashboardForm: TDashboardForm
       end
       object PurpletoYellow1: TMenuItem
         Tag = 8
-        Caption = '   Crimson'
+        Caption = '   Imperial'
         OnClick = ColorSchemeMenuItemClick
       end
       object PinkToCyan1: TMenuItem

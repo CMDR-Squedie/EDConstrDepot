@@ -13,6 +13,7 @@ object ChartForm: TChartForm
   Position = poScreenCenter
   OnCreate = FormCreate
   OnDestroy = FormDestroy
+  OnShow = FormShow
   TextHeight = 15
   object SvgArea: TSkSvg
     Left = 0
