@@ -1188,8 +1188,6 @@ begin
           if s = 'FleetCarrier' then FLastFC := mID;
           s2 := j.GetValue<string>('StationName');
 
-//if mID = '3961242114' then
-//  s2 := s2;
           sysname := j.GetValue<string>('StarSystem');
 
           if (Pos('Construction',s) > 0) or (Pos('ColonisationShip',s2) > 0) then
@@ -1209,6 +1207,10 @@ begin
               mID := mID + FDepotIdSuffix;
               cd := DepotForMarketId(mID);
             end;
+
+            //todo: better multi-accounting support
+            if (cd.LastUpdate <> '')and (cd.Status <> '') then
+              if tms < cd.LastUpdate then goto LUpdateTms;
 
             //if newstationf then
             if cd.Status = '' then
@@ -1350,6 +1352,10 @@ begin
           cd := DepotForMarketId(mID + FDepotIdSuffix);
           if (cd <> nil) and not cd.DepotComplete then
           begin
+            //todo: better multi-accounting support
+            if (cd.LastUpdate <> '')and (cd.Status <> '') then
+              if tms < cd.LastUpdate then goto LUpdateTms;
+
             newstationf := (cd.Status = '');
             cd.Status := jrnl[i];
             if cd.ActualHaul = 0 then cd.UpdateHaul;
@@ -1750,9 +1756,8 @@ begin
     //but since I don't fully support simultaneous multi-accounting yet, this is neglected
     //(one solution could be to give up on Date-Cmdr files and inject 'Commander' event into copied journals)
     //also, high offset is to make sure stored journals are "newest" in case of same second tests
-    //this is also far from perfect, but
 
-    //all files are supposedly always sorted alphabetically on NTFS
+    //all files are supposedly sorted alphabetically on NTFS
     //but sort them anyway!
 
     if FInitialLoad and Opts.Flags['JournalCopy'] then
@@ -1770,7 +1775,7 @@ begin
       begin
         try
           if ReadNewLogLines(FWorkingDir + 'journals\' + fnames[i], sl, offsetId, false) then
-            UpdateFromJournal(srec.Name, sl, 1000000, false);
+            UpdateFromJournal(fnames[i], sl, 1000000, false);
         except
           __log_except('UpdateFromLocal', fnames[i]);
         end;
