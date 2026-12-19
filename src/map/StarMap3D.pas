@@ -234,6 +234,9 @@ type
     LTerritoryFont: ISkFont;
     LTerritoryPaint, LTerritoryLinkPaint: ISkPaint;
     LBubblePaint, LDiscPaint: ISkPaint;
+    LRichParaStyle: ISkParagraphStyle;
+    LRichTextStyle: ISkTextStyle;
+
 
     FBgImage, FBgScaled: ISkImage;
     FBgW,FBgH: Integer;
@@ -257,6 +260,7 @@ type
     procedure ApplySystemSearch;
   public
     { Public declarations }
+    procedure SelectSystem(ASys: TStarSystem);
     procedure SetCenter(X,Y,Z: Single);
     procedure FitSphereToView(const NewRadius: Single = 0.0);
     procedure SelectHoveredSys;
@@ -840,9 +844,9 @@ begin
   BindFlag(FRenderInfo, RenderInfoCheck, False, '');
   BindFlag(FYCues, YCuesCheck, False, 'YCues');
   BindFlag(FUseBkg, BkgCheck, True, 'UseBkg');
-  BindFlag(FDimNoHide, DimCheck, False, '');
-  BindFlag(FFullInfoSearch, FullInfoCheck, False, '');
+
   BindFlag(FAllLabels, AllLabelsCheck, False, '');
+
   BindFlag(FCurSysMarker, CurSysCheck, True, 'SysMarker');
   BindFlag(FShowRoute, RouteCheck, True, 'Route');
   BindFlag(FShowTerritories, TerritoriesCheck, True, 'Territories');
@@ -852,12 +856,11 @@ begin
   BindFlag(FBodiesBubbles, BodiesBubblesCheck, False, 'BodiesB');
   BindFlag(FBioBubbles, BioBubblesCheck, False, 'BioB');
 
-  BindFlag(FBioBubbles, BioBubblesCheck, False, 'BioB');
-
-
   BindFlag(FShowColonies, ColoniesCheck, True, 'Colonies', False);
   BindFlag(FOtherInhab, OtherInhabCheck, True, 'OtherInhab', False);
   BindFlag(FUnclaimed, UnclaimedCheck, True, 'Unclaimed', False);
+  BindFlag(FDimNoHide, DimCheck, False, 'DimNoHide');
+  BindFlag(FFullInfoSearch, FullInfoCheck, False, '');
 
   FLastMouse := TPoint.Zero;
 
@@ -1041,6 +1044,16 @@ begin
   SkPaintBox.Redraw;
 end;
 
+procedure TStarMap3DForm.SelectSystem(ASys: TStarSystem);
+begin
+  FSelectedSys := FSystems.IndexOfObject(ASys);
+  FLockedSys := -1;
+  FCenterX := ASys.StarPosX;
+  FCenterY := ASys.StarPosY;
+  FCenterZ := ASys.StarPosZ;
+  SkPaintBox.Redraw;
+end;
+
 procedure TStarMap3DForm.SelectHoveredSys;
 begin
   FLockedSys := -1;
@@ -1052,7 +1065,7 @@ begin
     FCenterY := FSystems[FHoveredSys].StarPosY;
     FCenterZ := FSystems[FHoveredSys].StarPosZ;
     FSelectedSys := FHoveredSys;
-    FLockedSys := FHoveredSys;
+    //FLockedSys := FHoveredSys;
   end;
   SkPaintBox.Redraw;
 end;
@@ -1071,12 +1084,18 @@ begin
 
   CtrlDown := GetAsyncKeyState(VK_CONTROL) < 0;
 
-  if FHoveredSys > -1 then
-    SysIdx := FHoveredSys
-  else
-    SysIdx := FSelectedSys;
+  SysIdx := FHoveredSys;
 
-  if (SysIdx >= 0) and (SysIdx < FSystems.Count) then
+  if not CtrlDown then
+  if SysIdx > -1 then
+  if SysIdx = FSelectedSys then
+  begin
+    SystemInfoForm.ShowSystem(FSystems[FHoveredSys]);
+    Exit;
+  end;
+
+
+  if SysIdx > -1 then
   begin
     FSelectedSys := SysIdx;
     FCenterX := FSystems[SysIdx].StarPosX;
@@ -1096,6 +1115,9 @@ begin
     TaskGroupComboChange(nil);
     Exit;
   end;
+
+  FLockedSys := -1;
+  SkPaintBox.Redraw;
 end;
 
 procedure TStarMap3DForm.CreatePaintTools;
@@ -1228,6 +1250,10 @@ begin
   LDiscPaint := TSkPaint.Create;
   LDiscPaint.AntiAlias := True;
   LDiscPaint.Style := TSkPaintStyle.Fill;
+
+  LRichParaStyle := TSkParagraphStyle.Create;
+  LRichTextStyle := TSkTextStyle.Create;
+  LRichTextStyle.FontFamilies := [LFont.Typeface.FamilyName, 'Segoe UI Emoji'];
 
 end;
 
@@ -1415,6 +1441,24 @@ var
       AX - (Bounds.Left + Bounds.Width / 2),
       ABottom + 1.0 - M.Ascent,
       LEmojiFont, LEmojiPaint);
+  end;
+
+  procedure DrawRichText(const AText: string;
+    AX, AY: Single; const AFont: ISkFont; const APaint: ISkPaint; var ATextW: Single);
+  var
+    LBuilder: ISkParagraphBuilder;
+    LPara: ISkParagraph;
+  begin
+    LRichTextStyle.FontSize := AFont.Size;
+    LRichTextStyle.Color := APaint.Color;
+
+    LBuilder := TSkParagraphBuilder.Create(LRichParaStyle);
+    LBuilder.PushStyle(LRichTextStyle);
+    LBuilder.AddText(AText);
+    LPara := LBuilder.Build;
+    LPara.Layout(10000);
+    LPara.Paint(ACanvas, AX, AY - AFont.Size);
+    TextW := LPara.MaxIntrinsicWidth;
   end;
 
   procedure DrawXZPlaneDisc;
@@ -2302,6 +2346,8 @@ begin
     LPrintSysLabel := False;
     if SysIdx <> FHoveredSys then
     begin
+      if Sys = DataSrc.CurrentSystem then
+        LPrintSysLabel := True;
       if SysIdx = FSelectedSys then
         LPrintSysLabel := True;
       if FSysFlags[SysIdx].Highlighted then
@@ -2320,19 +2366,23 @@ begin
     end;
     if LPrintSysLabel then
     begin
-      s := Sys.StarSystem;
-      if FAllLabels and (Proj.InRange = 1) and (SysIdx <> FSelectedSys) then
-        s := GetStarSystemAbbrev(s);
+      LFont.GetMetrics(Metrics);
       TxtSh := 9.0 + (Radius / 2) * Ord(LSpriteType in [stHollowStar,stStar,stGlowStar]);
-      ACanvas.DrawSimpleText(s, ScrX + TxtSh, ScrY + TxtSh, LFont, LSubTextPaint);
+      LineY := ScrY + TxtSh + Metrics.Descent + 1.5;
+
+      if (Sys.Altername <> '') and Opts.Flags['ShowAlterNames'] then
+      begin
+        DrawRichText(Sys.Altername, ScrX + TxtSh, ScrY + TxtSh, LFont, LSubTextPaint, TextW);
+      end else begin
+        s := Sys.StarSystem;
+        if FAllLabels and (Proj.InRange = 1) and (SysIdx <> FSelectedSys) then
+          s := GetStarSystemAbbrev(s);
+        ACanvas.DrawSimpleText(s, ScrX + TxtSh, ScrY + TxtSh, LFont, LSubTextPaint);
+        TextW := LFont.MeasureText(s);
+      end;
 
       if SysIdx = FSelectedSys then
-      begin
-        LFont.GetMetrics(Metrics);
-        TextW := LFont.MeasureText(s);
-        LineY := ScrY + TxtSh + Metrics.Descent + 1.5;
         ACanvas.DrawLine(ScrX + TxtSh, LineY, ScrX + TxtSh + TextW, LineY, LGoldUnderlinePaint);
-      end;
     end;
 
     if SysIdx = FHoveredSys then

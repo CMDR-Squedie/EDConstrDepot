@@ -415,8 +415,7 @@ begin
   end
   else
   begin
-    StarMap3DForm.SetCenter(
-      FSelectedSystem.StarPosX,FSelectedSystem.StarPosY,FSelectedSystem.StarPosZ);
+    StarMap3DForm.SelectSystem(FSelectedSystem);
     if FShowNeighbours then
       StarMap3DForm.FitSphereToView(FExpRange);
   end;

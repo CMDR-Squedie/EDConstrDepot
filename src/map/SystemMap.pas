@@ -272,13 +272,33 @@ end;
 function BodyColor(Node: TProjBodyNode): TAlphaColor;
 var
   s: string;
+  sc: string;
 begin
   if Node.IsStar then
   begin
-    if Node.IsTopStar then
-      Exit($FFFFD54F)
-    else
-      Exit($FFFFA726);
+    Result := $FFB0B0B0; //gray for unknown
+    sc := Copy(Node.Body.BodyType,1,1);
+    if 'BO'.Contains(sc) then
+      Result := $FFA0B0FF else
+    if 'AF'.Contains(sc) then
+      Result := $FFFFFFFF else
+    if 'K' = sc then
+      Result := $FFFFD54F else
+    if 'G' = sc then
+      Result := $FFFFF0A0 else
+    if 'M' = sc then
+      Result := $FFFFA726 else
+    if 'LY'.Contains(sc) then
+      Result := $FFA44272 else
+    begin
+      if sc = 'T' then
+        if Node.Body.BodyType.Contains('Tauri') or Node.Body.BodyType.Contains('TTS') then
+          Result := $FFFFB36B
+        else
+          Result := $FF8E44AD;
+    end;
+
+    Exit;
   end;
   s := LowerCase(Node.Body.BodyType);
 
@@ -440,7 +460,7 @@ begin
                   DispName := FormatCompactStationName(cd.CurStationName)
                 else
                   DispName := cd.CurStationName;
-                AddConstrItem(Node, cd, DispName, s, False, cd.IsOrbital, cd.IsStarPort);
+                AddConstrItem(Node, cd, DispName, s, cd.InProgress, cd.IsOrbital, cd.IsStarPort);
               end;
             end;
 
@@ -1093,7 +1113,7 @@ begin
   FPlannedStationIconPaint.AntiAlias := True;
   FPlannedStationIconPaint.Style := TSkPaintStyle.Stroke;
   FPlannedStationIconPaint.StrokeWidth := 1.3;
-  FPlannedStationIconPaint.Color := $FF64748B; //$8064748B ?
+  FPlannedStationIconPaint.Color := $E064748B; //$8064748B ?
 
   FLinePaint := TSkPaint.Create;
   FLinePaint.AntiAlias := True;
@@ -1358,7 +1378,7 @@ begin
   if AFlat then
   begin
     FBubblePaint.Shader := nil;
-    FBubblePaint.Color := (Byte(Round(AAlpha * 0.65)) shl 24) or RGB;
+    FBubblePaint.Color := (Byte(Round(AAlpha * 0.85)) shl 24) or RGB;
     ACanvas.DrawCircle(AX, AY, ARadius, FBubblePaint);
     Exit;
   end;
