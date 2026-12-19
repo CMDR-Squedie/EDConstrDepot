@@ -54,8 +54,9 @@ uses Settings, Main, Markets, MarketInfo, DataTypes, DataSource, Splash, Colonie
 procedure TSettingsForm.BackupJournalLinkLinkClick(Sender: TObject;
   const Link: string; LinkType: TSysLinkType);
 begin
-  if Vcl.Dialogs.MessageDlg('Are you sure you want create a journal backup?' + Chr(13) +
-    '(These files can be moved to a new machine and put in E:D Saved Games folder.)' ,
+  if Vcl.Dialogs.MessageDlg('Create a journal backup in "backup" folder?' + Chr(13) +
+    'The backup contains only colonization/exploration specific data.' + Chr(13) +
+    '(These files can be eg. moved to a new machine and put in E:D Saved Games folder.)' ,
     mtConfirmation, [mbYes, mbNo], 0, mbNo) = mrNo then Exit;
 
   SplashForm.ShowInfo('Backing up journal...',0);
