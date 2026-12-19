@@ -257,6 +257,7 @@ type
     procedure BeginFilterChange;
     procedure EndFilterChange;
     procedure SetSystem(s: TStarSystem; const selObj: TObject = nil; const stationsOnly: Boolean = false);
+    procedure ShowSystem(s: TStarSystem);
     procedure ApplySettings;
     procedure OnEDDataUpdate;
     procedure UpdateView(const keepSel: Boolean = true);
@@ -1155,7 +1156,11 @@ begin
   end;
 end;
 
-
+procedure TSystemInfoForm.ShowSystem(s: TStarSystem);
+begin
+  SetSystem(s);
+  RestoreAndShow;
+end;
 
 procedure TSystemInfoForm.SetSystem(s: TStarSystem; const selObj: TObject = nil;
   const stationsOnly: Boolean = false);
