@@ -1,3 +1,21 @@
+## Main Overlay
+
+The following overlay options are not directly available in menus, but may greatly improve your experience:
+
+ - when in game, directly activate the app with Quick Menu/Apps key 
+<img src="https://github.com/user-attachments/assets/264ed32d-8372-4312-8019-0de3c30dc032" />; holding Ctrl key opens up System Info
+ - press Quick Menu/Apps key again to return to the game
+ - when the overlay is active you can press:
+   - ` to copy current depot system name to clipboard
+   - 1 to copy last market system name 
+   - 2 and 3 to copy system names of the suggested markets
+   - 9 to display total goods required by your current missions
+   - 0 to toggle between cargo only/construction depot mode
+   
+ - double-click overlay title bar to collapse the view (3 modes)
+ - double-click a commodity in overlay to search for this commodity (markets previously visited with the app running only)
+ - double-click on requested quantity in overlay o prioritize the commodity ie. keep it at the top of the list and favor the markets that supply it
+
 ## Colonies
 
 #### Colony List
@@ -38,16 +56,18 @@ You can open the star map of your colonies with **Colony Map** toolbar button or
 - choose extra info layer in Info list (active/planned Constructions, major factions, large ports etc.)
 - special info layer **Colonization History** shows animated history of your colonies
 - use Space key to pause animation; to start animation from specific system, select it first
-- use Task Group commands in Colonies window and Task Group map filter to create colony clusters if you colonize in separate regions of the galaxy
+- use Task Group commands in Colonies window and Task Group map filter to create colony clusters
 
 ###### Routes and distances
 
+Routes only support systems that you've already visited or otherwise added to your system list.
+
 - measure distances and create routes: hold Shift when clicking systems in map
 - click the system in route again to remove it from map route
-- Routes submenu in Colony Map quick menu: start, stop, store and delete routes
+- start, stop, store and delete routes using Routes submenu in Colony Map quick menu
 - start route to have next system name automatically copied to clipboard after each jump
-- save favourite route for later selection
-- use 'Last Visited' map info layer, Colonies list filters or chart 'Copy Data' command to quickly create a route to update your colonies data (use Paste command to create a route from a list of systems)
+- save favourite routes for later selection
+- use 'Last Visited' map info layer, Colonies list filters or chart 'Copy Data' command to quickly create a route to update your colonies data (use Paste command to create a route from any list of system names)
 
 ###### Colonization Mode
 
@@ -57,7 +77,7 @@ You can open the star map of your colonies with **Colony Map** toolbar button or
 - Colonization submenu in Colony Map quick menu with Add Neighbours and Add To Targets commands
 - 'List Neighbours' command in Colony Map to list near systems in Colonies window
 - 'Add 2-Hop Systems (EDSM)' command in Colonies list and map quick menu
- _Note: there is a very low hourly EDSM limit for such queries; re-try later if prompted_
+ _Note: hourly EDSM limit for queries is very low; re-try later if prompted_
 
 
 ## Colony / System Information
@@ -78,10 +98,11 @@ _HINT: The app tries to match constructions with their station markets whenever 
 
 Double-click system name in Colonies window to open System Info window.
 
-- **System Info** window with system picture, system map, system scan data, system statistics, constructions and active markets
+- **System Info** window with system map, system picture, system scan data, system statistics, constructions and active markets
+- **system map** automatically built from scan data
 - **system statistics** include separate figures for current, in-progress and planned constructions
 - if you just need to control the slots total for now, double-click construction slots label and enter current free slots
-- if you prefer to control all construction slots per body, double-click each body to enter construction slots, or use body labels to edit them (see Body Labels) 
+- if you prefer to control all construction slots per body, double-click each body to enter construction slots, or use system picture and body labels to quickly edit them (see Body Labels) 
 - **construction points** include current and simulated figures, with T2/T3 port penalties applied
 - system scan is based on player journal FSS Scan or Nav Beacon scan and can be suplemented or replaced with EDSM scan if needed
 - for system claimed pre-Update 2, visit the system and scan the Nav Beacon (preferable method), or use EDSM scan button
@@ -106,7 +127,7 @@ To enter body labelling mode, choose **Body Labels - Edit Mode** command (pictur
 
 _HINT: Perform FSS scans of your colonies (it reveals extra info vs Nav Beacon/EDSM scan). Alternatively, you can manually add system features, as described below._
 
-_Geological/biological signals info (although visible in system map after Nav Beacon scan), is only available in player journal after full FSS scan or close range planetary scan. Perform the full FSS scan to get signals, or use EDSM Scan button and Signals quick menu commands to enter them manually.
+_Geological/biological signals info (although visible in system map after Nav Beacon scan), is only available in player journal after full FSS scan or close range planetary scan. Perform the full FSS scan to get signals, or use EDSM Scan button and Body Info quick menu commands to enter them manually.
 Resources reserve (pristine/depleted etc.) in journals is only available for selected bodies and may be inconsistent with the in-game map.
 If the FSS/EDSM scan info shows otherwise, use Resource Reserve command for specific bodies to manually set the level. 
 If the whole system has pristine reserves, use Resource Reserve command for main star only._
@@ -131,8 +152,8 @@ NOTE: You can add planned constructions to any system and any body, not just you
 _HINT: Add primary port, vital industries and station service unlocks (eg. UC) as planned constructions before using the planner._
 
 You can manually design your colony by adding planned constructions and observing the construction points and the system stats as they change. 
-You can also use the construction planner to fill in the gaps or even get a full construction plan.
-You can open the construction planner with the **Colony Planner** command in System Info window quick menu.
+You can also use the construction planner to fill in the gaps or even get a construction plan.
+You can open the construction planner with the **Colony Planner** command in System Info window quick menu or "Planner" button.
 This can be used in any system, not just your current colonies.
 With Colony Planner you can:
  - check if you can build your planned constructions, if not - get hints what to build 
@@ -205,4 +226,4 @@ _Market History command is also available in System Info window._
  - run the app on a PC tablet next to your main screen (old tablets with Win10 32-bit will do). You need to share your ED Saved Games folder for that and use **JournalDir** option to enter full UNC path.
  - if you are only interested in current constructions tracking, you can speed up application launch and/or skip long finished constructions, change the **JournalStart** options in the .ini file as shown in the template file.
  - if you copy system name in game's Galaxy Map, you can see your own comments about the system (if any); use **ScanClipboard** option to activate
- - the app uses player journals as its main database; to significantly speed up the app launch, create journal backup in the app's Settings window, archive (zip and move to a save location) all your journal files from ED Saved Games folder, and put the backup files instead of original journal files
+ - the app uses player journals as its main database and copies them to the app's 'journals' folder; you can also create a journal backup in the app's Settings window, archive (zip and move to a safe location) all your journal files from ED Saved Games folder, and put the backup files instead of original journal files
