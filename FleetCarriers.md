@@ -11,13 +11,13 @@ In Manage Markets window, you can:
  - select single construction and add it to current group with Constructions -> Group Add / Remove command in quick menu (Manage Markets or System Info window)
 
 If you have not visited the depot just yet, and you still want to add it to a group, you can do this:
-- use OCR on in-game list from System view (eg. with Win + Shift + T tool with copy as a Table option) and paste the initial request with Constructions -> Paste Request command. This command can be used multiple times if needed (to append more OCRs).
-- use Constructions -> Use Max. Request command to apply average quantities with 5% overhead
+- copy request from another depot and paste the initial request with Constructions -> Paste Request command
+- use Constructions -> Use Avg. Request command to apply standard quantities
 - add a finished construction of the same type to a group 
 
 ## Creating Fleet Carrier Purchase/Buy Order
 
-Buying/selling to FC is the quickest cargo transfer method.
+Buying and selling from/to FC is the quickest cargo transfer method.
 For best use of your FC in colonization:
  - choose a construction or create a construction group
  - select the fleet carrier in Fleet Carrier menu and then select **Compare with Purchase Order** command 
