@@ -185,6 +185,32 @@ object SystemMapForm: TSystemMapForm
       Font.Style = []
       ParentFont = False
     end
+    object NonDockableLabel: TLabel
+      Left = 43
+      Top = 30
+      Width = 83
+      Height = 17
+      Caption = 'Non-dockable'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWhite
+      Font.Height = -13
+      Font.Name = 'Segoe UI'
+      Font.Style = []
+      ParentFont = False
+    end
+    object FreeSlotsLabel: TLabel
+      Left = 43
+      Top = 53
+      Width = 57
+      Height = 17
+      Caption = 'Free Slots'
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clWhite
+      Font.Height = -13
+      Font.Name = 'Segoe UI'
+      Font.Style = []
+      ParentFont = False
+    end
     object ZoomTrackbar: TTrackBar
       Left = 488
       Top = 7

@@ -95,6 +95,8 @@ type
     SingleLineLabel: TLabel;
     CompactTypesLabel: TLabel;
     LandPadsLabel: TLabel;
+    NonDockableLabel: TLabel;
+    FreeSlotsLabel: TLabel;
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
     procedure PaintBoxDraw(ASender: TObject; const ACanvas: ISkCanvas;
@@ -134,6 +136,8 @@ type
     FAutoCenter: Boolean;
     FShowIDs: Boolean;
     FShowConstructions: Boolean;
+    FNonDockable: Boolean;
+    FFreeSlots: Boolean;
     FShowIcons: Boolean;
     FCompactNames: Boolean;
     FCompactTypes: Boolean;
@@ -341,6 +345,7 @@ var
   BaryName, StarName, Key, s, DispName, DispType: string;
   FirstChar: Char;
   cd: TConstructionDepot;
+  ct: TConstructionType;
 
   procedure AddConstrItem(ANode: TProjBodyNode; ADepot: TConstructionDepot;
     const ADispText, ASubText: string; APlanned, AOrbital, AHighlight: Boolean);
@@ -421,7 +426,7 @@ begin
       Node.Radius := BodyRadius(Node);
       Node.Color := BodyColor(Node);
 
-      if FShowConstructions then
+      if FFreeSlots or FShowConstructions then
       begin
         UsedOrb := 0;
         UsedSurf := 0;
@@ -430,14 +435,24 @@ begin
             if B.Constructions[k] <> nil then
             begin
               cd := TConstructionDepot(B.Constructions[k]);
+              ct := cd.GetConstrType;
+
               if cd.IsOrbital then Inc(UsedOrb) else Inc(UsedSurf);
+
+              if not FNonDockable then
+                if (cd.LPads + cd.MPads <= 0) and
+                   ((ct = nil) or (ct.Category = 'Installation') or (ct.Category = 'Hub')) then
+                  Continue;
+
+              if not FShowConstructions then Continue;
+              
 
               if FCompactTypes then
                 DispType := cd.GetTypeName_abbrev
               else
                 DispType := cd.GetTypeName_full(false);
 
-              if cd.Planned then
+              if cd.Planned or cd.Tentative then
               begin
                 if FCompactNames then
                   DispName := '(planned)'
@@ -463,32 +478,33 @@ begin
                 AddConstrItem(Node, cd, DispName, s, cd.InProgress, cd.IsOrbital, cd.IsStarPort);
               end;
             end;
+      end;
 
-        if (B.OrbSlots + B.SurfSlots  > 0) then
+      if FFreeSlots then
+      if (B.OrbSlots + B.SurfSlots  > 0) then
+      begin
+        FreeOrb := B.OrbSlots - UsedOrb;
+        FreeSurf := B.SurfSlots - UsedSurf;
+        if FSingleLine then
         begin
-          FreeOrb := B.OrbSlots - UsedOrb;
-          FreeSurf := B.SurfSlots - UsedSurf;
-          if FSingleLine then
-          begin
-            s := '';
-            if FreeOrb > 0 then
-            s := s + Format('+ %d orb.', [FreeOrb]) + '  ';
-            if FreeSurf > 0 then
-              s := s + Format('+ %d surf.', [FreeSurf]) + '  ';
-            if s <> '' then
-              AddConstrItem(Node, nil, s, '', True, False, False);
-          end else begin
-            if FreeOrb > 0 then
-              AddConstrItem(Node, nil, Format('+ %d orb.', [FreeOrb]), '', True, True, False);
-            if FreeSurf > 0 then
-              AddConstrItem(Node, nil, Format('+ %d surf.', [FreeSurf]), '', True, False, False);
-          end;
-
-          if FreeOrb < 0 then
-            AddConstrItem(Node, nil, 'orb. slots exceeded', '!', True, True, False);
-          if FreeSurf < 0 then
-            AddConstrItem(Node, nil, 'surf. slots exceeded', '!', True, False, False);
+          s := '';
+          if FreeOrb > 0 then
+          s := s + Format('+ %d orb.', [FreeOrb]) + '  ';
+          if FreeSurf > 0 then
+            s := s + Format('+ %d surf.', [FreeSurf]) + '  ';
+          if s <> '' then
+            AddConstrItem(Node, nil, s, '', True, False, False);
+        end else begin
+          if FreeOrb > 0 then
+            AddConstrItem(Node, nil, Format('+ %d orb.', [FreeOrb]), '', True, True, False);
+          if FreeSurf > 0 then
+            AddConstrItem(Node, nil, Format('+ %d surf.', [FreeSurf]), '', True, False, False);
         end;
+
+        if FreeOrb < 0 then
+          AddConstrItem(Node, nil, 'orb. slots exceeded', '!', True, True, False);
+        if FreeSurf < 0 then
+          AddConstrItem(Node, nil, 'surf. slots exceeded', '!', True, False, False);
       end;
 
       FAllNodes.Add(Node);
@@ -999,23 +1015,21 @@ begin
 
                 RangeDrawn[tIdx] := True;
 
-                //draw first crossed threshold as well
-                if mIdx > 0  then
-                begin
-                  LabelTxt := '';
-                  for i := 0 to tIdx - 1  do
-                    if not RangeDrawn[i] then
-                    if NextDist > RangeThresholds[i] then
-                    begin
-                      RangeDrawn[i] := True;
+                LabelTxt := '';
+                for i := 0 to tIdx - 1  do
+                  if not RangeDrawn[i] then
+                  if NextDist > RangeThresholds[i] then
+                  begin
+                    RangeDrawn[i] := True;
 
+                    //draw first crossed threshold as well
+                    if mIdx > 0  then
                       if LabelTxt = '' then
                         LabelTxt := FormatRange(RangeThresholds[i]);
-                    end;
-                  if LabelTxt <> '' then
-                    Canvas.DrawSimpleText(LabelTxt, MiddleX - FNameFont.MeasureText(LabelTxt) * 0.5,
-                      LineTopY - 13.0, FNameFont, FSubTextPaint);
-                end;
+                  end;
+                if LabelTxt <> '' then
+                  Canvas.DrawSimpleText(LabelTxt, MiddleX - FNameFont.MeasureText(LabelTxt) * 0.5,
+                    LineTopY - 13.0, FNameFont, FSubTextPaint);
               end;
               Break;
             end;
@@ -1498,6 +1512,9 @@ begin
   FMinHeight := 250; //for large tooltips
 
   BindFlag(FShowConstructions, ShowConstructionsLabel, True, 'Constructions');
+  BindFlag(FNonDockable, NonDockableLabel, True, 'NonDockable');
+  BindFlag(FFreeSlots, FreeSlotsLabel, True, 'FreeSlots');
+
   BindFlag(FShowIcons, ShowIconsLabel, True, 'ShowIcons');
   BindFlag(FCompactNames, CompactNamesLabel, True,'CompactNames');
   BindFlag(FCompactTypes, CompactTypesLabel, True,'CompactTypes');

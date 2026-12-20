@@ -1252,13 +1252,15 @@ begin
   with FMap.Canvas do
   begin
 
-    BkgScale := Max(PaintBox.Width / FBkg.Width, PaintBox.Height / FBkg.Height);
-    GetBrushOrgEx(Handle,pt);
-    SetStretchBltMode(Handle,HALFTONE);
-    SetBrushOrgEx(Handle,pt.x,pt.y,@pt);
-    StretchBlt(Handle, 0, 0, Round(BkgScale*FBkg.Width), Round(BkgScale*FBkg.Height),
-      FBkg.Canvas.Handle, 0, 0, FBkg.Width, FBkg.Height, CopyMode);
-
+    if FBkg.Width > 0 then
+    begin
+      BkgScale := Max(PaintBox.Width / FBkg.Width, PaintBox.Height / FBkg.Height);
+      GetBrushOrgEx(Handle,pt);
+      SetStretchBltMode(Handle,HALFTONE);
+      SetBrushOrgEx(Handle,pt.x,pt.y,@pt);
+      StretchBlt(Handle, 0, 0, Round(BkgScale*FBkg.Width), Round(BkgScale*FBkg.Height),
+        FBkg.Canvas.Handle, 0, 0, FBkg.Width, FBkg.Height, CopyMode);
+    end;
 
     sysSpanList := FColonies;
     //if FRouteName <> '' then
