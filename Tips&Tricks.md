@@ -8,20 +8,20 @@ The following overlay options are not directly available in menus, but may great
  - when the overlay is active you can press:
    - ` to copy current depot system name to clipboard
    - 1 to copy last market system name 
-   - 2 and 3 to copy system names of the suggested markets
+   - 2 and 3 to copy system names of suggested markets
    - 9 to display total goods required by your current missions
    - 0 to toggle between cargo only/construction depot mode
    
  - double-click overlay title bar to collapse the view (3 modes)
- - double-click a commodity in overlay to search for this commodity (markets previously visited with the app running only)
- - double-click on requested quantity in overlay o prioritize the commodity ie. keep it at the top of the list and favor the markets that supply it
+ - double-click a commodity in overlay to search for this commodity (markets visited while the app was running only)
+ - double-click requested quantity in overlay to prioritize the commodity ie. keep it at the top of the list and favor the markets that supply it
 
 ## Colonies
 
 #### Colony List
 
 Use Manage Colonies command in main menu or Colonies toolbar button to open colony list.
-The list of your colonies and other visited systems is automatic and it is based on journal files. For systems claimed pre-Update 3 (mid-April 2025) there is no colonization info in player logs. To add them to your colonies, select Other systems, find the system using the Filters and enter Architect name by double-clicking in the Architect column._
+The list of your colonies and other visited systems is automatic and it is based on journal files. For systems claimed pre-Update 3 (mid-April 2025) there is no colonization info in player logs. To add them to your colonies, select Other systems, find the system using the Filters and enter Architect name by double-clicking in the Architect column.
 
 - promote colony candidate to colonisation target with **Add To Targets** menu command
 - set **Reference System** (with command or by double-clicking in Dist. column) to **measure distances** to other systems
